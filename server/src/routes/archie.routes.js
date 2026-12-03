@@ -31,8 +31,10 @@ router.post('/', async (req, res) => {
       today: formatToday(now),
     });
   } catch (err) {
-    // Log only the status and type, never the key or the chat.
-    console.error('Archie request failed:', err.status ?? '', err.name);
+    // Log the status and Anthropic's reason (e.g. "credit balance is too low"),
+    // never the key or the chat.
+    const reason = err.error?.error?.message ?? err.message;
+    console.error('Archie request failed:', err.status ?? '', err.name, '-', reason);
     return res.status(502).json({ error: 'archie_failed', message: UNAVAILABLE });
   }
   if (!reply) return res.status(502).json({ error: 'archie_failed', message: UNAVAILABLE });
