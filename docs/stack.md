@@ -20,7 +20,8 @@ Part 1 planned PostgreSQL. The Weekend 2 assignment asks for a local SQLite data
 |---|---|---|
 | Sending emails (login links, new requests, replies, follow-ups) | **Resend** | Already planned in `business.md`, and its free plan covers launch. |
 | Uploaded 3D files (STL, OBJ, 3MF) | Local `uploads/` folder in development, then file storage (e.g. Supabase Storage) | Files must stay private and be deleted after 60 days (rule 10). |
+| Archie, the quote-request assistant | **Claude API** (`@anthropic-ai/sdk`, model `claude-opus-5-5`), called only from the server | Turns the architect's description into the quote-request fields (Flow A, step 5; rule 15). Structured outputs keep the reply in a fixed JSON format, and the server checks the fields again. The API key lives only in `server/.env` (`ANTHROPIC_API_KEY`), never in the front end. Without a key, Archie is switched off and the form works as normal. |
 
 ## Not in v1
 
-No payment between architects and makers, no AI assistant, no mobile app and no SMS (see `rules-and-flows.md`, section 4). The payment provider for Pro plans gets decided later.
+No payment between architects and makers, no mobile app and no SMS (see `rules-and-flows.md`, section 4). The payment provider for Pro plans gets decided later.

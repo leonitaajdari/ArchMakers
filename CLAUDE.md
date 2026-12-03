@@ -59,6 +59,8 @@ Other commands:
 
 No `.env` files are needed: the defaults are in `server/.env.example` and `client/.env.example`.
 
+Archie (the quote-request assistant, `docs/rules-and-flows.md` rule 15) uses the Claude API. Its key, `ANTHROPIC_API_KEY`, is optional and goes only in `server/.env`. Never put it in client code, a `VITE_` variable, a commit or a chat. Without the key the app runs normally and Archie is switched off.
+
 A schema change is a new file, `server/src/db/migrations/002_….sql`. Never edit `001`, then update `docs/data-model.md`, `docs/data-model.dbml` and `docs/data-model.png`.
 
 ## Rules for Claude

@@ -112,7 +112,7 @@ German model-making studios (e.g. architektur-modellbau.de) are **makers to list
 | **Solution** | Directory filtered by category, scale, material and lead time; one quote request to up to 5 makers; company pages with real model photos and response rate |
 | **Channels** | LinkedIn, Instagram, my cousin's network, Google (city and category pages, guides), architecture faculties, direct email |
 | **Revenue streams** | Pro listing for makers: €29/month in Germany, €9/month in MK and XK; yearly = 2 months free. Basic listing is free |
-| **Cost structure** | Hosting, database and storage, domain, email, my time. About €1–7/month at launch, about €75/month at ~1,000 users |
+| **Cost structure** | Hosting, database and storage, domain, email, the Claude API for Archie, my time. About €2–12/month at launch, about €105/month at ~1,000 users |
 | **Key metrics** | Quote requests per week; % answered within 48 h; claimed listings; Pro subscribers |
 | **Unfair advantage** | Direct access to German architects through my cousin; architecture-only focus; I speak Albanian and Macedonian for Balkan makers |
 
@@ -141,11 +141,11 @@ German model-making studios (e.g. architektur-modellbau.de) are **makers to list
 | Domain archmakers.com | ~€1 (≈ €12/year) | ~€1 |
 | Email sending (e.g. Resend) | €0 (free plan) | ~€20 |
 | Professional email address (optional) | €0–6 | ~€6 |
-| AI | €0 (not in v1) | ~€5–10 |
+| AI: Archie (Claude API) | ~€1–5 | ~€35 |
 | SMS | €0 (email only) | €0 |
-| **Total** | **≈ €1–7** | **≈ €75** |
+| **Total** | **≈ €2–12** | **≈ €105** |
 
-*Prices and free-plan limits to be re-checked on each provider's site.* Not monthly, but to plan: registering as a sole trader in North Macedonia, the legal pages a German site needs (Impressum and privacy policy), and a payment provider for Pro that works for a business based in North Macedonia.
+*Prices and free-plan limits to be re-checked on each provider's site.* The Archie cost is an estimate of about €0.11 per conversation (around 300 conversations a month at ~1,000 users). A monthly spend limit is set in the Anthropic Console so it can't grow by surprise. Not monthly, but to plan: registering as a sole trader in North Macedonia, the legal pages a German site needs (Impressum and privacy policy), and a payment provider for Pro that works for a business based in North Macedonia.
 
 ### How the first 10 customers will find us
 
