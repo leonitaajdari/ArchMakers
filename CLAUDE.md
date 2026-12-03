@@ -4,7 +4,7 @@
 
 ArchMakers is a website where architects find 3D printing, laser-cutting and model-making companies that do architecture work, and request quotes from up to five of them with one form. Architects use it for free. Makers list themselves for free and can upgrade to Pro. ArchMakers never handles money between architects and makers.
 
-Current state (Weekend 2): one landing page, an Express API with `GET /health`, and the first SQLite migration. There are no other pages, no login and no other endpoints yet.
+Current state (Weekend 2): one landing page, an Express API with `GET /health` and `POST /api/archie` (Archie fills quote-request fields from a chat; off without an API key), and the first SQLite migration. There are no other pages, no login and no other endpoints yet. The front end does not call Archie yet.
 
 ## Technology stack
 
@@ -37,7 +37,9 @@ ArchMakers/
     └── src/
         ├── index.js, app.js
         ├── config/         # env.js (settings), database.js (SQLite connection)
-        ├── routes/         # health.routes.js
+        ├── routes/         # health.routes.js, archie.routes.js
+        ├── services/       # archie/: prompt, reply schema, Claude API call
+        ├── validators/     # quoteRequest.js (rules 2–3), archieChat.js
         └── db/             # migrate.js + migrations/001_initial_schema.sql
 ```
 
@@ -58,6 +60,8 @@ Other commands:
 - `npm run dev --prefix client` or `npm run dev --prefix server` runs one side only.
 
 No `.env` files are needed: the defaults are in `server/.env.example` and `client/.env.example`.
+
+Archie (the quote-request assistant, `docs/rules-and-flows.md` rule 15) uses the Claude API. Its key, `ANTHROPIC_API_KEY`, is optional and goes only in `server/.env`. Never put it in client code, a `VITE_` variable, a commit or a chat. Without the key the app runs normally and Archie is switched off.
 
 A schema change is a new file, `server/src/db/migrations/002_….sql`. Never edit `001`, then update `docs/data-model.md`, `docs/data-model.dbml` and `docs/data-model.png`.
 

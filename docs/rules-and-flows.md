@@ -45,6 +45,7 @@ ArchMakers is a directory of 3D printing, laser-cutting and model-making compani
 3. They open maker pages to see photos of real architecture models, services, location and response rate.
 4. They tick **up to 5 makers** and click **Request quotes**.
 5. They fill in the form: **3D file** (STL, OBJ or 3MF), **scale**, **material and colour**, **size**, **deadline**, **budget range**, delivery or pickup, and notes.
+   - **Optional: describe it to Archie.** Instead of filling every field by hand, the architect can describe the model in a short chat ("a white competition model, 1:500, for next Friday, around €300"). Archie asks short follow-up questions and fills in the form fields. The architect reviews and can change every field before sending. The 3D file is always uploaded in the form, not in the chat.
 6. The site runs a **basic file check** (file opens, size and units look right, warns about walls that are too thin at the chosen scale). The architect fixes the file or confirms "send anyway".
 7. If they aren't logged in, they enter their email and confirm it with a one-time link. That creates their architect account.
 8. The request is sent. Archie shows: "Your request went to 5 makers. Most reply within 48 hours."
@@ -91,6 +92,7 @@ ArchMakers is a directory of 3D printing, laser-cutting and model-making compani
 12. **Pro is paid in advance and can be cancelled anytime**, effective at the end of the current period. There are no refunds for a partly used month.
 13. **Reviews and complaints:** an architect can report a maker after a reply. A maker with **3 confirmed complaints in 6 months** loses the Verified badge, and the admin can hide the listing.
 14. **Makers may not ask architects to pay outside their own business** (for example, fake deposits). Breaking this rule removes the maker immediately.
+15. **Archie only prepares the request.** Archie never states or guesses prices, delivery times or which maker is best, never asks for payment details or passwords, and never sends a request by itself. The site checks every field Archie fills (rules 2 and 3) before the request can be sent. If Archie is unavailable, the form works as normal.
 
 ---
 
@@ -103,7 +105,6 @@ ArchMakers is a directory of 3D printing, laser-cutting and model-making compani
 - ❌ **No construction 3D printing** (printing real buildings). That's a different customer, for later.
 - ❌ **No maker listings in North Macedonia and Kosovo yet.** Germany first, Balkans in phase 2.
 - ❌ **No public star reviews** (only complaints to the admin in v1).
-- ❌ **No AI assistant** that writes the request for you.
 - ❌ **No mobile app** (the website works on phones).
 - ❌ **No Viber/WhatsApp/SMS notifications** (email only).
 - ❌ **No languages other than German and English.**
