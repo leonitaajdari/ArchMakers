@@ -9,4 +9,6 @@ export const env = {
   nodeEnv: process.env.NODE_ENV ?? 'development',
   port: Number(process.env.PORT ?? 3001),
   databasePath: path.resolve(serverRoot, process.env.DATABASE_PATH ?? 'data/archmakers.db'),
+  // Optional. Empty means Archie is switched off. Never log or send this value.
+  anthropicApiKey: process.env.ANTHROPIC_API_KEY?.trim() || null,
 };
