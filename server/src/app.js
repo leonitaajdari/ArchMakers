@@ -7,6 +7,10 @@ import { requireAuth, requireRole } from './middleware/auth.js';
 import healthRoutes from './routes/health.routes.js';
 import authRoutes from './routes/auth.routes.js';
 import archieRoutes from './routes/archie.routes.js';
+import makersRoutes from './routes/makers.routes.js';
+import requestFileRoutes from './routes/requestFile.routes.js';
+import requestsRoutes from './routes/requests.routes.js';
+import makerRequestsRoutes from './routes/makerRequests.routes.js';
 
 const app = express();
 
@@ -38,6 +42,12 @@ app.use('/api/auth', authRoutes); // register and login are open; logout and me 
 // ---- Everything else under /api needs a signed-in user (closed by default) ----
 app.use('/api', requireAuth);
 app.use('/api/archie', requireRole('architect'), archieRoutes); // rule 17
+
+// Flow 1 (docs/flow-1.md). Each line says which role may use it.
+app.use('/api/makers', requireRole('architect'), makersRoutes);
+app.use('/api/requests', requireRole('architect', 'maker'), requestFileRoutes); // only GET /:id/file; rest falls through
+app.use('/api/requests', requireRole('architect'), requestsRoutes);
+app.use('/api/maker', requireRole('maker'), makerRequestsRoutes);
 
 // Anything else: 404 as JSON
 app.use((req, res) => {

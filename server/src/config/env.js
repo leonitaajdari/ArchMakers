@@ -26,4 +26,7 @@ export const env = {
   anthropicApiKey: process.env.ANTHROPIC_API_KEY?.trim() || null,
   sessionSecret,
   usingDevSessionSecret: sessionSecret === DEV_SESSION_SECRET,
+  // Uploaded 3D files: private folder, never served as static files (rule 10)
+  uploadDir: path.resolve(serverRoot, process.env.UPLOAD_DIR ?? 'uploads'),
+  maxUploadMb: Number(process.env.MAX_UPLOAD_MB ?? 50),
 };

@@ -9,6 +9,7 @@ import path from 'node:path';
 export async function startTestServer() {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'archmakers-test-'));
   process.env.DATABASE_PATH = path.join(dir, 'test.db'); // must be set before app.js is loaded
+  process.env.UPLOAD_DIR = path.join(dir, 'uploads'); // test uploads never land in server/uploads
   delete process.env.ANTHROPIC_API_KEY; // no real Claude calls in tests
 
   const { connectDatabase, closeDatabase } = await import('../config/database.js');
