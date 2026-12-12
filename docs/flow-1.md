@@ -89,7 +89,7 @@ After step 5 the architect contacts the maker directly. Price, payment and deliv
 | **A request ends with exactly one accepted quote** | In one transaction: `UPDATE quote_requests SET status = 'accepted' … WHERE id = ? AND architect_id = ? AND status = 'open'`. If no row changed, another accept won: 409. A unique index on `quote_request_recipients (quote_request_id) WHERE accepted_at IS NOT NULL` stops a second accepted quote in the database itself | 409 | "You already accepted a quote for this request." |
 | A maker quotes only while the request is open, and only once | Recipient row must exist (else 404); request `open` and row `sent` (else 409) | 404 / 409 | "This request is closed." / "You already sent a quote." |
 | Rules 2–3: required fields, deadline | Same validators as the Archie check (`validators/quoteRequest.js`, `validators/requestCheck.js`) | 400 | Message under the field, e.g. "Makers need at least 3 working days. The earliest deadline is [date]." (the real date is filled in) |
-| Rule 4: 1–5 makers, 10 requests per day | Count in the request; count of today's requests in the database | 400 / 429 | "Choose 1 to 5 makers." / "You've sent 10 requests today. Try again tomorrow." |
+| Rule 4: 1–5 makers, 10 requests per day | Count in the request; count of today's requests in the database ("today" is the calendar day in UTC). Checked before the upload, so a refused request never saves a file | 400 / 429 | "Choose 1 to 5 makers." / "You've sent 10 requests today. Try again tomorrow." |
 | Rule 5: makers must match | Each maker id is checked: listing `claimed`, offers the category, scale within its range | 400 | "One of the chosen makers doesn't work at this scale." |
 | Rule 10: file is confidential | Files are never served as static files. The download checks owner or recipient first | 404 | "File not found." |
 | The acting user comes from the session | Ids such as `architect_id`, `user_id` or `role` in a request body are ignored | — | — |
@@ -132,11 +132,22 @@ Every error has the same JSON shape: `{ "error": "code", "message": "…", "fiel
 
 Header links follow the role: signed out → Sign in, Sign up; architect → My requests, New request; maker → Inbox; admin → none.
 
-## 8. Out of scope
+## 8. Automated tests
+
+Run with `npm test` from the repository root.
+
+| File | What it proves |
+|---|---|
+| `server/src/routes/acceptQuote.test.js` | **The most important rule.** Two makers quote on one open request, then two accepts for different quotes are sent at the same moment (`Promise.all`), five times in a row. Every time: one 200, one 409 "You already accepted a quote from … for this request.", the request is `accepted`, and exactly one quote has `accepted_at` in the database. A second test writes a second `accepted_at` directly in SQL and checks that the database refuses it. |
+| `server/src/routes/auth.routes.test.js` | **Signed out is refused.** `GET /api/requests` without a session gives 401 "Please sign in to continue." and no data. The same for every other protected endpoint, including one that doesn't exist. `/health`, register and login stay open. |
+
+Every API test starts the real app on a free port with a new, temporary database and the dev seed, so it never touches `server/data/archmakers.db` or `server/uploads/`.
+
+## 9. Out of scope
 
 Payment (rule 11), declining a request, messages between architect and maker, complaints, emails, the 48-hour response rate, the Free limit of 3 requests per month, the 60-day file deletion, claiming a listing, Archie in the form, rate limiting of sign-in attempts and email verification.
 
-## 9. Try it
+## 10. Try it
 
 From the repository root:
 

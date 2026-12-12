@@ -1,5 +1,5 @@
 // Development seed: one test account for every role, so Flow 1 can be tried
-// right after cloning (docs/flow-1.md, section 9).
+// right after cloning (docs/flow-1.md, section 10).
 //
 // - Runs at the end of `npm run migrate`, and on its own with `npm run seed`.
 // - Never runs when NODE_ENV=production.

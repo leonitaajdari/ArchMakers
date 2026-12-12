@@ -260,7 +260,7 @@ The diagram source is in [`data-model.dbml`](data-model.dbml), written in DBML f
 - After running, it does a `PRAGMA foreign_key_check`.
 - Running it again is safe: it prints "Database is up to date" and changes nothing.
 - It never deletes data or recreates the database.
-- The migrations insert **no data**. After them, in development only, `migrate.js` runs `seed.js`, which adds the test users and maker listings from [`flow-1.md`](flow-1.md) section 9. It matches rows by email and slug, so running it again adds nothing twice. With `NODE_ENV=production` the seed is skipped.
+- The migrations insert **no data**. After them, in development only, `migrate.js` runs `seed.js`, which adds the test users and maker listings from [`flow-1.md`](flow-1.md) section 10. It matches rows by email and slug, so running it again adds nothing twice. With `NODE_ENV=production` the seed is skipped.
 
 **Run it:**
 ```bash

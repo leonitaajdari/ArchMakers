@@ -60,8 +60,8 @@ npm run dev        # front end http://localhost:5173 + API http://localhost:3001
 Other commands:
 - `npm run build` builds the front end.
 - `npm run dev --prefix client` or `npm run dev --prefix server` runs one side only.
-- `npm run seed` adds the test users again (never in production). Logins: `docs/flow-1.md`, section 9.
-- `npm test --prefix server` runs the server tests.
+- `npm run seed` adds the test users again (never in production). Logins: `docs/flow-1.md`, section 10.
+- `npm test` runs the server tests (24, including the two Flow 1 tests in `docs/flow-1.md` section 8).
 
 No `.env` files are needed: the defaults are in `server/.env.example` and `client/.env.example`. Without `SESSION_SECRET` the server uses a public development-only value and prints a warning; in production it refuses to start.
 
