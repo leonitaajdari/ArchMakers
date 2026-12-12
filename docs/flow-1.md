@@ -188,7 +188,7 @@ The companies are made up for testing. `.test` addresses can never receive email
 
 On 12 December 2026, from a fresh clone of `flow-1-auth-quotes` with no `.env`, using only the three commands above:
 
-- The whole flow above in the browser, plus every refusal in the list, with a screenshot of each step (evidence PDF in the hand-in).
+- The whole flow above in the browser, plus every refusal in the list, with a screenshot of each step: [`flow-1-evidence.pdf`](flow-1-evidence.pdf).
 - Database after the walkthrough: the request is `accepted`, exactly one of its two quotes has `accepted_at`, passwords are stored as `$argon2id$` hashes, and the uploaded file is stored under a random name. A direct SQL update that sets a second `accepted_at` is refused by the unique index.
 - `npm test`: 24 of 24 pass.
 - Every text on the ten flow screens measured at 4.5:1 or more against its real background, in light and dark mode (lowest 4.72:1: white on the burgundy button in dark mode). At 360px nothing scrolls sideways; the forms work with the keyboard alone.
