@@ -230,6 +230,7 @@
 
 .form-row {
   display: grid;
+  align-items: start; /* a field error must not stretch the field next to it */
   gap: var(--space-5);
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
 }

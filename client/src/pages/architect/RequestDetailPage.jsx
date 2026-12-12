@@ -43,7 +43,7 @@ export default function RequestDetailPage() {
     if (error.status === 404) {
       return (
         <section className="page container page-narrow">
-          <ErrorState error={{ message: "It doesn't exist, or it isn't one of your requests." }} title="Request not found" />
+          <ErrorState error={{ message: "It doesn't exist, or it isn't one of your requests." }} title="Request not found" level={1} />
           <p className="page-aside">
             <Link to="/requests">Back to my requests</Link>
           </p>
@@ -52,7 +52,7 @@ export default function RequestDetailPage() {
     }
     return (
       <section className="page container">
-        <ErrorState error={error} title="This request could not load" onRetry={reload} />
+        <ErrorState error={error} title="This request could not load" onRetry={reload} level={1} />
       </section>
     );
   }

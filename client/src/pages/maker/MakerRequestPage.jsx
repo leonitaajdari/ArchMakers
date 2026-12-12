@@ -86,7 +86,7 @@ export default function MakerRequestPage() {
   if (error && !request) {
     return (
       <section className="page container page-narrow">
-        <ErrorState error={error.status === 404 ? { message: "It doesn't exist, or it isn't one of the requests sent to you." } : error} title={error.status === 404 ? 'Request not found' : 'This request could not load'} onRetry={error.status === 404 ? undefined : reload} />
+        <ErrorState error={error.status === 404 ? { message: "It doesn't exist, or it isn't one of the requests sent to you." } : error} title={error.status === 404 ? 'Request not found' : 'This request could not load'} onRetry={error.status === 404 ? undefined : reload} level={1} />
         <p className="page-aside">
           <Link to="/maker/requests">Back to inbox</Link>
         </p>

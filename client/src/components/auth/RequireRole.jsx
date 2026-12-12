@@ -11,7 +11,7 @@ export default function RequireRole({ roles, children }) {
   const location = useLocation();
 
   if (status === 'loading') return <LoadingState label="Checking your sign-in…" />;
-  if (status === 'error') return <ErrorState error={loadError} title="We couldn't check your sign-in" onRetry={refresh} />;
+  if (status === 'error') return <ErrorState error={loadError} title="We couldn't check your sign-in" onRetry={refresh} level={1} />;
   if (!user) {
     const next = encodeURIComponent(location.pathname + location.search);
     return <Navigate to={`/sign-in?next=${next}`} replace />;

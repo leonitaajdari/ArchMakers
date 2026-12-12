@@ -175,3 +175,20 @@ The companies are made up for testing. `.test` addresses can never receive email
 3. Sign out. Sign in as `druckwerk@…`, open the request in the inbox, download the file, send a quote. Do the same as `hamburg-nord@…`.
 4. Sign in as the architect again, open the request and accept one quote.
 5. Sign in as each maker: one sees **Accepted**, the other **Not selected**.
+
+**Try to break it** (each is refused):
+
+- Signed out, open http://localhost:5173/requests: sent to sign-in. Open http://localhost:5173/api/requests: 401.
+- As a maker, open `/requests/new`: Access denied (the API gives 403). As admin, open any flow page: Access denied.
+- As Jonas, open Lea's request (`/requests/<id>`) or its file (`/api/requests/<id>/file`): 404. As Krasniqi (not chosen), open `/maker/requests/<id>`: 404.
+- Open the same request in two tabs, accept a quote in one, then accept another quote in the second: 409 "You already accepted a quote from …".
+- Choose a deadline 2 days away, or (as a maker) a delivery date after the deadline: a message under the field.
+
+## 11. Verified
+
+On 12 December 2026, from a fresh clone of `flow-1-auth-quotes` with no `.env`, using only the three commands above:
+
+- The whole flow above in the browser, plus every refusal in the list, with a screenshot of each step (evidence PDF in the hand-in).
+- Database after the walkthrough: the request is `accepted`, exactly one of its two quotes has `accepted_at`, passwords are stored as `$argon2id$` hashes, and the uploaded file is stored under a random name. A direct SQL update that sets a second `accepted_at` is refused by the unique index.
+- `npm test`: 24 of 24 pass.
+- Every text on the ten flow screens measured at 4.5:1 or more against its real background, in light and dark mode (lowest 4.72:1: white on the burgundy button in dark mode). At 360px nothing scrolls sideways; the forms work with the keyboard alone.

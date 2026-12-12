@@ -20,10 +20,12 @@ export function EmptyState({ title, children, action }) {
 }
 
 // error: an ApiError (or anything with .message). onRetry shows a "Try again" button.
-export function ErrorState({ error, title = 'This page could not load', onRetry }) {
+// level={1} when the error replaces the whole page, so the page still has one h1.
+export function ErrorState({ error, title = 'This page could not load', onRetry, level = 2 }) {
+  const Heading = level === 1 ? 'h1' : 'h2';
   return (
     <div className="state state-error" role="alert">
-      <h2 className="state-title">{title}</h2>
+      <Heading className="state-title">{title}</Heading>
       <p className="state-text">{error?.message ?? 'Something went wrong. Please try again.'}</p>
       {onRetry && (
         <button type="button" className="button button-secondary" onClick={onRetry}>

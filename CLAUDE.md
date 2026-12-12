@@ -4,7 +4,7 @@
 
 ArchMakers is a website where architects find 3D printing, laser-cutting and model-making companies that do architecture work, and request quotes from up to five of them with one form. Architects use it for free. Makers list themselves for free and can upgrade to Pro. ArchMakers never handles money between architects and makers.
 
-Current state (Weekend 3, in progress): one landing page and an Express API with `GET /health`, sign-up/sign-in/sign-out (`/api/auth/*`, Passport + Argon2, session cookie), and Archie (`POST /api/archie`, `POST /api/archie/check`, architects only). Every `/api` route except register and login needs a signed-in user. Migrations 001 and 002, plus a development seed. Flow 1 (`docs/flow-1.md`: request, quote, accept) is being built; its endpoints and screens don't exist yet.
+Current state (Weekend 3): the landing page, sign-in pages and the Flow 1 screens (React Router), and an Express API with `GET /health`, sign-up/sign-in/sign-out (`/api/auth/*`, Passport + Argon2, session cookie), and Archie (`POST /api/archie`, `POST /api/archie/check`, architects only). Every `/api` route except register and login needs a signed-in user. Migrations 001 and 002, plus a development seed. Flow 1 (`docs/flow-1.md`: an architect sends a request, makers quote, the architect accepts one) works end to end; its endpoints are under `/api/requests`, `/api/makers` and `/api/maker`.
 
 ## Technology stack
 
@@ -24,18 +24,23 @@ ArchMakers/
 ├── CLAUDE.md, README.md
 ├── package.json            # root scripts: install, migrate, dev
 ├── docs/                   # source of truth: business, brand book, rules, stack, data model
+│   ├── flow-1.md           # Flow 1: steps, rules, API, screens, test logins
 │   └── brand/              # official logo and Archie files
 ├── client/                 # front end (React + Vite)
 │   └── src/
-│       ├── pages/          # HomePage.jsx = the landing page
-│       ├── components/     # layout/, landing/, ui/ (+ empty folders for later)
+│       ├── App.jsx         # routes and who may open them (RequireRole)
+│       ├── pages/          # HomePage, SignIn, SignUp, AccessDenied, NotFound; architect/ and maker/ flow screens
+│       ├── components/     # layout/, landing/, ui/ (Field, States), auth/ (RequireRole), quotes/
+│       ├── api/            # client.js: the only place that calls the API (fetch + error shape)
+│       ├── context/        # AuthContext.jsx: who is signed in
+│       ├── hooks/, utils/  # useApiData (loading/error/data), labels and date/price formats
 │       ├── content/        # tagline and pitch, word for word from docs
-│       ├── styles/         # tokens.css (brand colours, fonts), global.css
+│       ├── styles/         # tokens.css (brand colours, fonts), global.css, app.css (flow screens)
 │       └── assets/         # logo and Archie SVGs copied from docs/brand
 └── server/                 # back end (Express)
     ├── data/               # archmakers.db, created automatically, never committed
     └── src/
-        ├── index.js, app.js
+        ├── index.js, app.js, loadEnvFile.js (reads server/.env; see the comment for why not --env-file)
         ├── config/         # env.js (settings), database.js (SQLite connection)
         ├── routes/         # health, auth, archie (*.routes.js)
         ├── middleware/     # auth.js: requireAuth (401), requireRole (403)
