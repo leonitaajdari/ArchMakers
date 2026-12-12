@@ -80,7 +80,9 @@ export function getArchitectRequest(requestId, architectId) {
     .prepare(
       `SELECT q.maker_id AS makerId, m.name AS makerName, m.city AS makerCity, q.status,
               q.price_cents AS priceCents, q.delivery_date AS deliveryDate, q.message,
-              q.responded_at AS respondedAt, q.accepted_at AS acceptedAt
+              q.responded_at AS respondedAt, q.accepted_at AS acceptedAt,
+              -- public business information (rule 9), shown so the architect can contact the maker
+              m.public_email AS makerEmail, m.website AS makerWebsite
        FROM quote_request_recipients q JOIN makers m ON m.id = q.maker_id
        WHERE q.quote_request_id = ?
        ORDER BY (q.status = 'replied') DESC, q.price_cents, m.name`,

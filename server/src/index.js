@@ -1,3 +1,4 @@
+import './loadEnvFile.js'; // must stay first: reads server/.env
 import app from './app.js';
 import { env } from './config/env.js';
 import { connectDatabase, closeDatabase } from './config/database.js';
