@@ -11,11 +11,15 @@
     "dev": "node --watch-path=src --env-file-if-exists=.env src/index.js",
     "start": "node --env-file-if-exists=.env src/index.js",
     "test": "node --test",
-    "migrate":"node --env-file-if-exists=.env src/db/migrate.js"
+    "migrate": "node --env-file-if-exists=.env src/db/migrate.js"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.17.0",
+    "@node-rs/argon2": "^2.2.2",
     "better-sqlite3": "^13.2.0",
-    "express": "^5.3.0"
+    "express": "^5.3.0",
+    "express-session": "^1.19.0",
+    "passport": "^0.7.0",
+    "passport-local": "^1.0.0"
   }
 }

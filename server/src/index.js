@@ -5,6 +5,10 @@ import { connectDatabase, closeDatabase } from './config/database.js';
 // Connect to SQLite first; if that fails, don't start the server
 connectDatabase();
 
+if (env.usingDevSessionSecret) {
+  console.warn('SESSION_SECRET is not set: using the development-only value. Set it in server/.env for anything real.');
+}
+
 const server = app.listen(env.port, () => {
   console.log(`ArchMakers API running on http://localhost:${env.port} (${env.nodeEnv})`);
   console.log(`Health check: http://localhost:${env.port}/health`);

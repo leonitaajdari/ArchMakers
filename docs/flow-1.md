@@ -82,7 +82,7 @@ After step 5 the architect contacts the maker directly. Price, payment and deliv
 | Rule | Where the back end enforces it | Status | Message the screen shows |
 |---|---|:-:|---|
 | Only signed-in users use the API | Guard on all of `/api`; only register and login are open | 401 | Redirect to sign-in |
-| Each endpoint has one role | `requireRole('architect')` or `requireRole('maker')` | 403 | "Access denied. This page is for architects." |
+| Each endpoint has one role | `requireRole('architect')` or `requireRole('maker')` | 403 | API: "Access denied. This is only for architects." Page: "Access denied" with a link to your start page |
 | An architect sees only their own requests | `WHERE id = ? AND architect_id = <signed-in user>` in the query | 404 | "Request not found." |
 | A maker sees only requests sent to them | `JOIN quote_request_recipients … WHERE maker_id = <their listing>` | 404 | "Request not found." |
 | Only the owning architect accepts, and the quote belongs to the request | Request looked up with `architect_id = me`; quote looked up with `quote_request_id = ? AND maker_id = ? AND status = 'replied'` | 404 | "This quote isn't on your request." |
