@@ -25,7 +25,7 @@
   height: 52px;
   border-radius: var(--radius);
   background: var(--chip);
-  color: var(--brand);
+  color: var(--brand-text);
   margin-bottom: var(--space-2);
 }
 

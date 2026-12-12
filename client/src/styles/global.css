@@ -39,11 +39,11 @@ img {
 }
 
 a {
-  color: var(--brand);
+  color: var(--brand-text);
 }
 
 :focus-visible {
-  outline: 3px solid var(--brand);
+  outline: 3px solid var(--brand-text);
   outline-offset: 3px;
 }
 
@@ -70,7 +70,7 @@ a {
   font-size: 14px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--brand);
+  color: var(--brand-text);
   margin-bottom: var(--space-4);
 }
 
@@ -104,12 +104,12 @@ a {
   font-weight: 600;
   font-size: 16px;
   text-decoration: none;
-  border: 2px solid var(--brand);
+  border: 2px solid var(--brand-fill);
   transition: background-color 0.15s ease, color 0.15s ease;
 }
 
 .button-primary {
-  background: var(--brand);
+  background: var(--brand-fill);
   color: var(--white);
 }
 
@@ -120,11 +120,11 @@ a {
 
 .button-secondary {
   background: transparent;
-  color: var(--brand);
+  color: var(--brand-text);
 }
 
 .button-secondary:hover {
-  background: var(--brand);
+  background: var(--brand-fill);
   color: var(--white);
 }
 

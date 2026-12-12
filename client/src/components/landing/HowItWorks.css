@@ -26,7 +26,7 @@
   font-weight: 700;
   font-size: 40px;
   line-height: 1;
-  color: var(--brand);
+  color: var(--brand-text);
 }
 
 .how-step h3 {
