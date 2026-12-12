@@ -12,7 +12,18 @@ Table users {
   name text
   role text [not null, note: "architect | maker | admin"]
   email_verified_at text
+  password_hash text [note: 'Argon2id hash (migration 002); empty for one-time-link accounts']
   created_at text [not null, default: `datetime('now')`]
+}
+
+Table sessions {
+  sid text [pk, note: 'session id from the cookie (migration 002)']
+  sess text [not null, note: 'session as JSON']
+  expires_at text [not null]
+
+  indexes {
+    expires_at [name: 'idx_sessions_expires']
+  }
 }
 
 Table makers {
@@ -91,6 +102,8 @@ Table quote_requests {
   notes text
   follow_up_sent_at text
   ordered_maker_id integer
+  status text [not null, default: 'open', note: "open | accepted (migration 002)"]
+  accepted_at text
   created_at text [not null, default: `datetime('now')`]
 
   indexes {
@@ -108,10 +121,12 @@ Table quote_request_recipients {
   delivery_date text
   message text
   decline_reason text [note: "too_busy | outside_scales | budget_too_low | other"]
+  accepted_at text [note: 'set on the one accepted quote; only when status = replied (migration 002)']
 
   indexes {
     (quote_request_id, maker_id) [pk]
     maker_id [name: 'idx_recipients_maker']
+    quote_request_id [unique, name: 'one_accepted_quote_per_request', note: 'partial: WHERE accepted_at IS NOT NULL']
   }
 }
 
