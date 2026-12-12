@@ -4,7 +4,7 @@
 
 ArchMakers is a website where architects find 3D printing, laser-cutting and model-making companies that do architecture work, and request quotes from up to five of them with one form. Architects use it for free. Makers list themselves for free and can upgrade to Pro. ArchMakers never handles money between architects and makers.
 
-Current state (Weekend 2): one landing page, an Express API with `GET /health` and `POST /api/archie` (Archie fills quote-request fields from a chat; off without an API key), and the first SQLite migration. There are no other pages, no login and no other endpoints yet. The front end does not call Archie yet.
+Current state (Weekend 2): one landing page, an Express API with `GET /health` and `POST /api/archie` (Archie fills quote-request fields from a chat; off without an API key), `POST /api/archie/check` (fixed checks, then Archie reviews a filled request; rule 16), and the first SQLite migration. There are no other pages, no login and no other endpoints yet. The front end does not call Archie yet.
 
 ## Technology stack
 
@@ -38,8 +38,8 @@ ArchMakers/
         ├── index.js, app.js
         ├── config/         # env.js (settings), database.js (SQLite connection)
         ├── routes/         # health.routes.js, archie.routes.js
-        ├── services/       # archie/: prompt, reply schema, Claude API call
-        ├── validators/     # quoteRequest.js (rules 2–3), archieChat.js
+        ├── services/       # archie/: chat and check prompts, reply schemas, Claude API calls
+        ├── validators/     # quoteRequest.js (rules 2–3), requestCheck.js (rule 16), archieChat.js, archieCheck.js; *.test.js next to them (npm test)
         └── db/             # migrate.js + migrations/001_initial_schema.sql
 ```
 

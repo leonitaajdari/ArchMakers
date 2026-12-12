@@ -4,6 +4,8 @@ import Anthropic from '@anthropic-ai/sdk';
 import { env } from '../../config/env.js';
 import { buildSystemPrompt } from './archiePrompt.js';
 import { archieSchema } from './archieSchema.js';
+import { ARCHIE_CHECK_RULES, buildCheckMessage } from './archieCheckPrompt.js';
+import { archieCheckSchema } from './archieCheckSchema.js';
 
 const MODEL = 'claude-opus-5-5';
 
@@ -39,6 +41,42 @@ export async function askArchie({ messages, fields, fileUploaded, today }) {
   });
 
   // Check why Claude stopped before reading the reply.
+  if (response.stop_reason === 'refusal' || response.stop_reason === 'max_tokens') return null;
+
+  const text = response.content.find((block) => block.type === 'text')?.text;
+  return text ? JSON.parse(text) : null;
+}
+
+/**
+ * "Check my request" (rule 16): Claude reads a filled request and returns
+ * { status: 'ok' | 'needs_changes', problems: [{ field, message }] }.
+ * Returns null if Claude declined or the reply was cut off.
+ * Call it only after the fixed checks passed; the route cleans the reply.
+ *
+ * @param {object} input
+ * @param {object} input.fields  the cleaned form fields
+ * @param {{ name: string, size: number }} input.file
+ * @param {'en' | 'de'} input.lang
+ * @param {string} input.today   e.g. "Thursday, 2026-12-03" (formatToday)
+ */
+export async function reviewRequest({ fields, file, lang, today }) {
+  if (!client) throw new Error('Archie is not configured (ANTHROPIC_API_KEY is empty)');
+
+  // beta endpoint only for `fallbacks`: if Opus 5.5's safety filter wrongly
+  // declines, Anthropic re-runs the request on its recommended fallback model.
+  const response = await client.beta.messages.create({
+    model: MODEL,
+    max_tokens: 4000,
+    betas: ['server-side-fallback-2026-07-01'],
+    fallbacks: 'default',
+    output_config: {
+      effort: 'low',
+      format: { type: 'json_schema', schema: archieCheckSchema },
+    },
+    system: ARCHIE_CHECK_RULES,
+    messages: [{ role: 'user', content: buildCheckMessage({ fields, file, lang, today }) }],
+  });
+
   if (response.stop_reason === 'refusal' || response.stop_reason === 'max_tokens') return null;
 
   const text = response.content.find((block) => block.type === 'text')?.text;

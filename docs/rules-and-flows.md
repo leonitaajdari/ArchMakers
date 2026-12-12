@@ -47,6 +47,7 @@ ArchMakers is a directory of 3D printing, laser-cutting and model-making compani
 5. They fill in the form: **3D file** (STL, OBJ or 3MF), **scale**, **material and colour**, **size**, **deadline**, **budget range**, delivery or pickup, and notes.
    - **Optional: describe it to Archie.** Instead of filling every field by hand, the architect can describe the model in a short chat ("a white competition model, 1:500, for next Friday, around €300"). Archie asks short follow-up questions and fills in the form fields. The architect reviews and can change every field before sending. The 3D file is always uploaded in the form, not in the chat.
 6. The site runs a **basic file check** (file opens, size and units look right, warns about walls that are too thin at the chosen scale). The architect fixes the file or confirms "send anyway".
+   - **Optional: ask Archie to check the request.** The architect clicks **Check my request**. Archie reads the whole form and answers either "Your request looks complete" or a short list of points to look at, each linked to its field (for example: "A whole city block at 1:50 would be about 6 m wide. Did you mean 1:500?"). The architect changes what they want, or sends anyway (rule 16).
 7. If they aren't logged in, they enter their email and confirm it with a one-time link. That creates their architect account.
 8. The request is sent. Archie shows: "Your request went to 5 makers. Most reply within 48 hours."
 9. Each maker gets an email plus the request in their inbox. Replies arrive in the architect's **ArchMakers inbox** and by email.
@@ -93,6 +94,12 @@ ArchMakers is a directory of 3D printing, laser-cutting and model-making compani
 13. **Reviews and complaints:** an architect can report a maker after a reply. A maker with **3 confirmed complaints in 6 months** loses the Verified badge, and the admin can hide the listing.
 14. **Makers may not ask architects to pay outside their own business** (for example, fake deposits). Breaking this rule removes the maker immediately.
 15. **Archie only prepares the request.** Archie never states or guesses prices, delivery times or which maker is best, never asks for payment details or passwords, and never sends a request by itself. The site checks every field Archie fills (rules 2 and 3) before the request can be sent. If Archie is unavailable, the form works as normal.
+16. **Archie's request check only warns.** When the architect clicks **Check my request**:
+    - The site first runs its own fixed checks: rules 2 and 3, and the file type (STL, OBJ or 3MF). These always run, even without Archie.
+    - Archie then reads the filled fields and the file's name, type and size (not the 3D model itself) and looks for what a maker would ask about: scale and size that don't fit together, a material that doesn't fit the category (greyboard for 3D printing), notes that contradict a field (notes say "pickup", delivery says "ship"), and missing details such as colour or size.
+    - The answer is "Your request looks complete" or **at most 5 points**, each linked to one field, in the language of the form.
+    - Archie never changes a field during the check, never blocks sending, and never judges the design itself. Rule 15 still applies: no prices, delivery times or "best maker".
+    - At most **5 checks per request**, to keep the Claude API cost predictable. If Archie is unavailable, only the fixed checks are shown.
 
 ---
 

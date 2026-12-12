@@ -8,9 +8,10 @@
     "node": ">=22.9"
   },
   "scripts": {
-    "dev": "node --watch --env-file-if-exists=.env src/index.js",
+    "dev": "node --watch-path=src --env-file-if-exists=.env src/index.js",
     "start": "node --env-file-if-exists=.env src/index.js",
-    "migrate": "node --env-file-if-exists=.env src/db/migrate.js"
+    "test": "node --test",
+    "migrate":"node --env-file-if-exists=.env src/db/migrate.js"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.17.0",
