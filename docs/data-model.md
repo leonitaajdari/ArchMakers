@@ -39,6 +39,7 @@ ArchMakers never handles payments between architects and makers (rule 11), so th
 | 8 | `claims` | A user proving a listing is their company | Flow B steps 2–3 |
 | 9 | `subscriptions` | A maker's Pro trial and paid periods | Flow C, rule 12 |
 | 10 | `complaints` | An architect reporting a maker after a reply | Rule 13 |
+| 11 | `sessions` | Signed-in sessions behind the session cookie (migration 002) | [`flow-1.md`](flow-1.md) |
 
 The migration runner also creates a small helper table, `schema_migrations`, which records which migrations have run (see section 6).
 
@@ -48,7 +49,7 @@ The migration runner also creates a small helper table, `schema_migrations`, whi
 - the number of **requests a Free maker received this month**, from `quote_request_recipients`
 
 **Left out on purpose:**
-- **login tokens:** authentication isn't part of this assignment
+- **login tokens:** sign-in uses a password and a session cookie (migration 002), so there are no tokens to store
 - **page-view stats and "missed requests" counts for Pro:** added when that feature is built
 - **public star reviews:** v1 has none, see section 4 of `rules-and-flows.md`
 
@@ -69,6 +70,7 @@ Legend:
 | `name` | TEXT | | | |
 | `role` | TEXT | | ✅ | `architect`, `maker` or `admin` |
 | `email_verified_at` | TEXT | | | Set when the one-time link is confirmed |
+| `password_hash` | TEXT | | | Argon2id hash from `@node-rs/argon2` (migration 002). Never the password itself. Empty for future one-time-link accounts |
 | `created_at` | TEXT | | ✅ | Default `now` |
 
 ### `makers`
@@ -139,6 +141,8 @@ The Free limit (3 photos) and the Pro limit (unlimited) are checked by the app.
 | `notes` | TEXT | | | |
 | `follow_up_sent_at` | TEXT | | | The "Did you order?" email sent 7 days later |
 | `ordered_maker_id` | INTEGER | FK → `makers.id` | | The architect's answer to the follow-up. On maker delete: set to empty |
+| `status` | TEXT | | ✅ | `open` (default) or `accepted` (migration 002, rule 18) |
+| `accepted_at` | TEXT | | | When the architect accepted a quote |
 | `created_at` | TEXT | | ✅ | Default `now` |
 
 ### `quote_request_recipients`
@@ -154,6 +158,7 @@ The Free limit (3 photos) and the Pro limit (unlimited) are checked by the app.
 | `delivery_date` | TEXT | | | |
 | `message` | TEXT | | | |
 | `decline_reason` | TEXT | | | `too_busy`, `outside_scales`, `budget_too_low` or `other` |
+| `accepted_at` | TEXT | | | Set on the one quote the architect accepted (migration 002). Allowed only when `status` is `replied`. A partial unique index, `one_accepted_quote_per_request`, lets only one row per request have it |
 
 The composite primary key means a maker can receive the same request only once. The "max 5 makers per request" and "max 10 requests per day" limits (rule 4) are checked by the app.
 
@@ -233,11 +238,18 @@ The diagram source is in [`data-model.dbml`](data-model.dbml), written in DBML f
 2. Paste the contents of `data-model.dbml` into the editor.
 3. Click **Export → PNG** (or PDF/SVG).
 
-## 6. First migration
+## 6. Migrations
+
+| File | What it does |
+|---|---|
+| `001_initial_schema.sql` | Tables 1–10 above |
+| `002_auth_and_quote_acceptance.sql` | Sign-in: `users.password_hash` and the `sessions` table. Accepting a quote: `quote_requests.status` and `accepted_at`, `quote_request_recipients.accepted_at` and the unique index that allows one accepted quote per request ([`flow-1.md`](flow-1.md), rule 18) |
+
+### Running them
 
 | | |
 |---|---|
-| File | `server/src/db/migrations/001_initial_schema.sql` |
+| Files | `server/src/db/migrations/NNN_name.sql` |
 | Runner | `server/src/db/migrate.js` |
 | Command | `npm run migrate` (in `server/`) |
 | Database | `server/data/archmakers.db`, or the path in `DATABASE_PATH` |
@@ -248,7 +260,7 @@ The diagram source is in [`data-model.dbml`](data-model.dbml), written in DBML f
 - After running, it does a `PRAGMA foreign_key_check`.
 - Running it again is safe: it prints "Database is up to date" and changes nothing.
 - It never deletes data or recreates the database.
-- The migration inserts **no data**.
+- The migrations insert **no data**. After them, in development only, `migrate.js` runs `seed.js`, which adds the test users and maker listings from [`flow-1.md`](flow-1.md) section 10. It matches rows by email and slug, so running it again adds nothing twice. With `NODE_ENV=production` the seed is skipped.
 
 **Run it:**
 ```bash
@@ -262,6 +274,6 @@ npm run migrate
 DATABASE_PATH=data/test.db npm run migrate
 ```
 
-**Next changes:** add a new file such as `002_add_something.sql`. Never edit `001` after it has been applied.
+**Next changes:** add a new file such as `003_add_something.sql`. Never edit a migration after it has been applied.
 
 **In Git:** the migration files are tracked. The database files (`*.db`, `*.db-journal`, `*.db-shm`, `*.db-wal`) are ignored by `.gitignore`.

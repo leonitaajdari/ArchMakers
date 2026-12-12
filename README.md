@@ -5,6 +5,7 @@
 Project by **Leonita Ajdari**, Rapid AI Development course.
 - **Weekend 1:** idea, business and brand, before any code.
 - **Weekend 2:** landing page, back end, data model.
+- **Weekend 3:** sign-in with roles, and Flow 1: an architect sends one request with a 3D file to up to 5 makers, the makers reply with a price and a delivery date, and the architect accepts exactly one quote.
 
 ## Run it (three commands)
 
@@ -17,12 +18,24 @@ npm run dev
 ```
 
 1. **`npm install`** installs the dependencies for the root, `client/` and `server/`.
-2. **`npm run migrate`** creates the SQLite database `server/data/archmakers.db` and its tables.
+2. **`npm run migrate`** creates the SQLite database `server/data/archmakers.db` and its tables, and adds test users for every role (development only).
 3. **`npm run dev`** starts both servers:
-   - Landing page: http://localhost:5173
+   - Website: http://localhost:5173
    - API health check: http://localhost:3001/health, which returns `{"status":"ok","database":"connected"}`
 
-Stop both with `Ctrl+C`. No `.env` file is needed.
+Stop both with `Ctrl+C`. No `.env` file is needed. Run the tests with `npm test`.
+
+### Test logins (development only)
+
+All use the password `archmakers-dev`. They are made-up test accounts, created by `npm run migrate`.
+
+| Role | Email |
+|---|---|
+| Architect | `lea.hoffmann@archmakers.test`, `jonas.becker@archmakers.test` |
+| Maker | `druckwerk@archmakers.test`, `hamburg-nord@archmakers.test`, `krasniqi@archmakers.test` |
+| Admin | `admin@archmakers.test` |
+
+You can also sign up: a new account is always an architect. How to walk through Flow 1 and how to try to break it: [`docs/flow-1.md`](docs/flow-1.md), section 10.
 
 ## Docs
 
@@ -33,7 +46,8 @@ Stop both with `Ctrl+C`. No `.env` file is needed.
 | [`docs/brand/`](docs/brand/) | Logo files, Archie, one-page brand sheet |
 | [`docs/rules-and-flows.md`](docs/rules-and-flows.md) | Part 6: users and roles, main flows, business rules, what v1 will not do |
 | [`docs/stack.md`](docs/stack.md) | Weekend 2: tech stack (React + Vite, Express, SQLite) and why |
-| [`docs/data-model.md`](docs/data-model.md) | Weekend 2: tables, relationships, ER diagram, first migration |
+| [`docs/data-model.md`](docs/data-model.md) | Weekend 2: tables, relationships, ER diagram, migrations |
+| [`docs/flow-1.md`](docs/flow-1.md) | Weekend 3: Flow 1 (request → quote → accept), who sees what, rules, API, test logins |
 | [`CLAUDE.md`](CLAUDE.md) | Project rules and commands for working with Claude |
 
 ![Brand sheet](docs/brand/brand-sheet.png)

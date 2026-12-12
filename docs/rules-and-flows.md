@@ -23,6 +23,7 @@ ArchMakers is a directory of 3D printing, laser-cutting and model-making compani
 | Read guide pages | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Send a quote request | ❌ (asked to log in) | ✅ | ❌ | ❌ | ✅ (testing) |
 | See own requests and replies in the inbox | — | ✅ | — | — | ✅ |
+| Accept one quote on own request (rule 18) | — | ✅ | — | — | — |
 | Claim a listing | ✅ (starts claim) | — | — | — | ✅ approves |
 | Edit own company page | — | — | ✅ | ✅ | ✅ |
 | Photos in gallery | — | — | max 3 | unlimited | — |
@@ -33,6 +34,8 @@ ArchMakers is a directory of 3D printing, laser-cutting and model-making compani
 | Shown at top of its category | — | — | ❌ | ✅ | — |
 | Add, hide or remove any listing | — | — | — | — | ✅ |
 | Handle complaints and removal requests | — | — | — | — | ✅ |
+
+**For now (Weekend 3):** the admin's "testing" access to quote requests is not built. In [`flow-1.md`](flow-1.md) only architects send, see and accept requests, and the admin gets "Access denied" (403).
 
 ---
 
@@ -49,9 +52,10 @@ ArchMakers is a directory of 3D printing, laser-cutting and model-making compani
 6. The site runs a **basic file check** (file opens, size and units look right, warns about walls that are too thin at the chosen scale). The architect fixes the file or confirms "send anyway".
    - **Optional: ask Archie to check the request.** The architect clicks **Check my request**. Archie reads the whole form and answers either "Your request looks complete" or a short list of points to look at, each linked to its field (for example: "A whole city block at 1:50 would be about 6 m wide. Did you mean 1:500?"). The architect changes what they want, or sends anyway (rule 16).
 7. If they aren't logged in, they enter their email and confirm it with a one-time link. That creates their architect account.
+   - **For now (Weekend 3):** sign-up and sign-in use email and password, and the architect signs in before filling the form. The one-time link needs an email provider and comes later. Public sign-up always creates an **architect** account. Maker accounts exist only through a claimed listing (Flow B).
 8. The request is sent. Archie shows: "Your request went to 5 makers. Most reply within 48 hours."
 9. Each maker gets an email plus the request in their inbox. Replies arrive in the architect's **ArchMakers inbox** and by email.
-10. The architect compares the replies and contacts the maker they choose **directly** (payment and delivery happen between them).
+10. The architect compares the replies and **accepts one quote** in the inbox. The other makers see "Not selected". Then the architect contacts the chosen maker **directly** (payment and delivery happen between them). A request can have only one accepted quote. See [`flow-1.md`](flow-1.md).
 11. **7 days later** the architect gets one short email: "Did you order? From whom?" (one click to answer).
 
 ### Flow B — Maker claims a listing and replies to requests
@@ -100,6 +104,8 @@ ArchMakers is a directory of 3D printing, laser-cutting and model-making compani
     - The answer is "Your request looks complete" or **at most 5 points**, each linked to one field, in the language of the form.
     - Archie never changes a field during the check, never blocks sending, and never judges the design itself. Rule 15 still applies: no prices, delivery times or "best maker".
     - At most **5 checks per request**, to keep the Claude API cost predictable. If Archie is unavailable, only the fixed checks are shown.
+17. **Only signed-in architects can use Archie** (chat and check), because Archie belongs to the request form and every call costs money.
+18. **One accepted quote per request.** Only the architect who sent the request can accept, only a quote a maker actually sent for that request, and only while the request is open. Once a quote is accepted, the request is closed: no more quotes and no second acceptance.
 
 ---
 

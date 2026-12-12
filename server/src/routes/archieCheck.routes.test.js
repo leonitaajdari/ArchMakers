@@ -1,29 +1,22 @@
 // Tests for POST /api/archie/check with Archie switched off (no API key):
 // the fixed checks must always work on their own (rule 16).
-// Starts the real Express app on a free port and calls it with fetch.
+// Starts the real Express app on a free port with a temporary database,
+// signs in as a new architect (rule 17: Archie is for architects only),
+// and calls the endpoint with fetch.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
+import { startTestServer } from '../testing/testServer.js';
 
-delete process.env.ANTHROPIC_API_KEY; // make sure no real Claude call can happen
-const { default: app } = await import('../app.js');
-
-let server;
-let baseUrl;
+let testServer;
+let architect;
 before(async () => {
-  server = app.listen(0); // 0 = any free port
-  await new Promise((resolve) => server.once('listening', resolve));
-  baseUrl = `http://localhost:${server.address().port}/api/archie/check`;
+  testServer = await startTestServer(); // also removes ANTHROPIC_API_KEY: no real Claude call
+  architect = testServer.client();
+  assert.equal((await architect.signUp()).status, 201);
 });
-after(() => server.close());
+after(() => testServer.close());
 
-const check = async (body) => {
-  const response = await fetch(baseUrl, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
-  });
-  return { status: response.status, body: await response.json() };
-};
+const check = (body) => architect.post('/api/archie/check', body);
 
 // A deadline far enough ahead that the test never goes stale.
 const fields = {
