@@ -78,12 +78,14 @@ Warm, elegant and distinctive, like a boutique model studio. Designed to work in
 |---|---|---|
 | Background | Light `#F5F0EE` | Ink `#241D22` |
 | Text | Ink `#241D22` | Light `#F5F0EE` |
-| Brand / buttons | Burgundy `#843F55` | Rose `#A0687A` |
+| Brand (logo, Archie, lines, large text) | Burgundy `#843F55` | Rose `#A0687A` |
+| Brand small text (links, labels, icons) | Burgundy `#843F55` | Light plum `#C995A6` |
+| Button fill (white label) | Burgundy `#843F55` | Deep rose `#9A6475` |
 | Chips / cards | Blush `#DFD2D1` | `#3A3036` |
 | Logo file | `logo-light.svg` | `logo-dark.svg` |
 | Archie file | `archie.svg` | `archie-dark.svg` |
 
-Contrast (checked): Burgundy on Light ≈ 6.6:1 and Rose on Ink ≈ 3.8:1, so both are fine for the logo, Archie, buttons and headings. Body text always uses Ink on Light or Light on Ink. Button labels are white.
+Contrast (checked, WCAG AA: 4.5:1 for normal text, 3:1 for large text and icons): Burgundy on Light ≈ 6.6:1, fine for everything. Rose on Ink ≈ 3.7:1 is fine for the logo, Archie, lines and large headings, but **not for small text**, so dark mode uses Light plum for links, labels and icons (≈ 6.5:1 on Ink, 5.0:1 on chips). White labels on Rose are 4.4:1, just short, so dark-mode buttons use Deep rose (white ≈ 4.7:1). Body text always uses Ink on Light or Light on Ink. Button labels are white. In code: `--brand`, `--brand-text`, `--brand-fill` in `client/src/styles/tokens.css`.
 
 Starting palette: "Burgundy — Luxury Architecture" (`#241D22`, `#843F55`, `#F5F0EE`, `#DFD2D1`, `#97868B`), with Rose `#A0687A` added for dark mode.
 

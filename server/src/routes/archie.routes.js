@@ -1,7 +1,9 @@
 import { Router } from 'express';
 import { formatToday } from '../services/archie/archiePrompt.js';
-import { askArchie, isArchieConfigured } from '../services/archie/archieService.js';
+import { askArchie, isArchieConfigured, reviewRequest } from '../services/archie/archieService.js';
 import { validateArchieChat } from '../validators/archieChat.js';
+import { validateArchieCheck } from '../validators/archieCheck.js';
+import { cleanArchieReview, runFixedChecks } from '../validators/requestCheck.js';
 import { checkQuoteRequest, todayInBerlin } from '../validators/quoteRequest.js';
 
 const router = Router();
@@ -49,5 +51,43 @@ router.post('/', async (req, res) => {
     ready_to_send: checked.readyToSend,
   });
 });
+
+// POST /api/archie/check — "Check my request" (rule 16). Only warns, never blocks.
+// Body: { fields, file?: { name, size } | null, lang?: 'en' | 'de' }
+// Reply: { status: 'ok' | 'needs_changes', problems: [{ field, message, source, code? }],
+//          archie: 'checked' | 'skipped' | 'unavailable' }
+router.post('/check', async (req, res) => {
+  const { value, error } = validateArchieCheck(req.body);
+  if (error) return res.status(400).json({ error: 'invalid_request', message: error });
+
+  const now = new Date();
+  const fixed = runFixedChecks({ fields: value.fields, file: value.file, today: todayInBerlin(now) });
+
+  // 1. The site's own checks. If they fail, fix those first: Archie isn't asked
+  //    (saves a paid call and avoids two messages about the same field).
+  if (!fixed.ok) {
+    const problems = fixed.problems.map((p) => ({ ...p, source: 'site' }));
+    return res.status(200).json(checkReply(problems, 'skipped'));
+  }
+
+  // 2. Archie. If it's off or fails, the fixed checks passed and that is the answer.
+  if (!isArchieConfigured()) return res.status(200).json(checkReply([], 'unavailable'));
+
+  let problems = null;
+  try {
+    const review = await reviewRequest({ fields: fixed.fields, file: value.file, lang: value.lang, today: formatToday(now) });
+    problems = cleanArchieReview(review);
+  } catch (err) {
+    const reason = err.error?.error?.message ?? err.message;
+    console.error('Archie check failed:', err.status ?? '', err.name, '-', reason);
+  }
+  if (problems === null) return res.status(200).json(checkReply([], 'unavailable'));
+
+  res.status(200).json(checkReply(problems.map((p) => ({ ...p, source: 'archie' })), 'checked'));
+});
+
+function checkReply(problems, archie) {
+  return { status: problems.length === 0 ? 'ok' : 'needs_changes', problems, archie };
+}
 
 export default router;

@@ -19,6 +19,8 @@
   --text: var(--ink);
   --text-soft: rgba(36, 29, 34, 0.78); /* Ink, slightly softer — still readable */
   --brand: var(--burgundy);
+  --brand-text: var(--burgundy); /* brand colour for small text and icons: 6.6:1 on Light */
+  --brand-fill: var(--burgundy); /* behind white button labels: 7.4:1 */
   --chip: var(--blush);
   --line: var(--blush);
   --grid-line: rgba(132, 63, 85, 0.07);
@@ -50,7 +52,10 @@
     --surface: var(--ink-raised);
     --text: var(--light);
     --text-soft: rgba(245, 240, 238, 0.8);
-    --brand: var(--rose);
+    --brand: var(--rose); /* logo, Archie, lines, large text: 3.7:1 on Ink */
+    /* Rose is too dark for small text on Ink (3.7:1, needs 4.5:1) */
+    --brand-text: #c995a6; /* light plum: 6.5:1 on Ink, 5.0:1 on chips */
+    --brand-fill: #9a6475; /* Rose, 4% deeper: white labels 4.7:1 (Rose gives 4.4:1) */
     --chip: var(--ink-raised);
     --line: var(--ink-raised);
     --grid-line: rgba(160, 104, 122, 0.1);

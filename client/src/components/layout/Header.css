@@ -36,8 +36,8 @@
 }
 
 .site-nav a:hover {
-  color: var(--brand);
-  border-bottom-color: var(--brand);
+  color: var(--brand-text);
+  border-bottom-color: var(--brand-text);
 }
 
 /* On small screens only the most important link stays */
