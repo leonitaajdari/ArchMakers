@@ -35,7 +35,7 @@ All use the password `archmakers-dev`. They are made-up test accounts, created b
 | Maker | `druckwerk@archmakers.test`, `hamburg-nord@archmakers.test`, `krasniqi@archmakers.test` |
 | Admin | `admin@archmakers.test` |
 
-You can also sign up: a new account is always an architect. How to walk through Flow 1 and how to try to break it: [`docs/flow-1.md`](docs/flow-1.md), section 10.
+You can also sign up: a new account is always an architect. How to walk through Flow 1 and how to try to break it: [`docs/flow-1.md`](docs/flow-1.md), section 10. Screenshots of every step and every refusal: [`docs/flow-1-evidence.pdf`](docs/flow-1-evidence.pdf).
 
 ## Docs
 
@@ -48,6 +48,7 @@ You can also sign up: a new account is always an architect. How to walk through 
 | [`docs/stack.md`](docs/stack.md) | Weekend 2: tech stack (React + Vite, Express, SQLite) and why |
 | [`docs/data-model.md`](docs/data-model.md) | Weekend 2: tables, relationships, ER diagram, migrations |
 | [`docs/flow-1.md`](docs/flow-1.md) | Weekend 3: Flow 1 (request → quote → accept), who sees what, rules, API, test logins |
+| [`docs/flow-1-evidence.pdf`](docs/flow-1-evidence.pdf) | Weekend 3: proof of Flow 1, with a screenshot of every step, the refusals (signed out, wrong role, someone else's data, broken rule), the database check and the test run (31 pages) |
 | [`CLAUDE.md`](CLAUDE.md) | Project rules and commands for working with Claude |
 
 ![Brand sheet](docs/brand/brand-sheet.png)
