@@ -53,10 +53,14 @@ export function runMigrations(db) {
   return pending;
 }
 
-// Run directly from the command line
+// Run directly from the command line. In development it also adds the test
+// users (seed.js), so the three start commands are enough to try Flow 1.
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   try {
-    runMigrations(connectDatabase());
+    const db = connectDatabase();
+    runMigrations(db);
+    const { seedIfDevelopment } = await import('./seed.js');
+    await seedIfDevelopment(db);
   } catch (error) {
     console.error('Migration failed:', error.message);
     process.exitCode = 1;

@@ -9,6 +9,7 @@
   "scripts": {
     "postinstall": "npm ci --prefix client && npm ci --prefix server",
     "migrate": "npm run migrate --prefix server",
+    "seed": "npm run seed --prefix server",
     "dev": "concurrently --names web,api --prefix-colors magenta,cyan --kill-others \"npm run dev --prefix client\" \"npm run dev --prefix server\"",
     "build": "npm run build --prefix client"
   },
