@@ -140,6 +140,9 @@ Run with `npm test` from the repository root.
 |---|---|
 | `server/src/routes/acceptQuote.test.js` | **The most important rule.** Two makers quote on one open request, then two accepts for different quotes are sent at the same moment (`Promise.all`), five times in a row. Every time: one 200, one 409 "You already accepted a quote from … for this request.", the request is `accepted`, and exactly one quote has `accepted_at` in the database. A second test writes a second `accepted_at` directly in SQL and checks that the database refuses it. |
 | `server/src/routes/auth.routes.test.js` | **Signed out is refused.** `GET /api/requests` without a session gives 401 "Please sign in to continue." and no data. The same for every other protected endpoint, including one that doesn't exist. `/health`, register and login stay open. |
+| `server/src/routes/flow1.routes.test.js` | **Every Flow 1 endpoint**: what it returns and saves, wrong role, someone else's request, wrong fields, the daily limit, a second or late quote, and that a refused request changes nothing. |
+| `server/src/routes/account.routes.test.js` | **`/health` and accounts**: sign-up, sign-in, sign-out and "who am I", with their refusals, and 503 when the database is gone. |
+| `server/src/routes/archie.routes.test.js`, `server/src/routes/archieCheck.routes.test.js` | **Archie** with a fake Claude, and switched off: answers are checked again, and every kind of failure gives the documented fallback. |
 
 Every API test starts the real app on a free port with a new, temporary database and the dev seed, so it never touches `server/data/archmakers.db` or `server/uploads/`.
 

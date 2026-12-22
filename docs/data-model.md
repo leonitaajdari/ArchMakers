@@ -40,6 +40,7 @@ ArchMakers never handles payments between architects and makers (rule 11), so th
 | 9 | `subscriptions` | A maker's Pro trial and paid periods | Flow C, rule 12 |
 | 10 | `complaints` | An architect reporting a maker after a reply | Rule 13 |
 | 11 | `sessions` | Signed-in sessions behind the session cookie (migration 002) | [`flow-1.md`](flow-1.md) |
+| 12 | `maker_page_views` | How often a company page was opened, per day (migration 003) | Flow C step 2, [`flow-3.md`](flow-3.md) |
 
 The migration runner also creates a small helper table, `schema_migrations`, which records which migrations have run (see section 6).
 
@@ -47,10 +48,12 @@ The migration runner also creates a small helper table, `schema_migrations`, whi
 - the **response rate** (replies and declines within 48 h over 90 days), from `quote_request_recipients`
 - whether a maker is on **Free or Pro**, from `subscriptions`
 - the number of **requests a Free maker received this month**, from `quote_request_recipients`
+- the number of **requests a Free maker missed this month**, from `quote_requests` and `quote_request_recipients`
+- whether the **Verified badge shows**: `makers.is_verified` and all four criteria of rule 8
 
 **Left out on purpose:**
 - **login tokens:** sign-in uses a password and a session cookie (migration 002), so there are no tokens to store
-- **page-view stats and "missed requests" counts for Pro:** added when that feature is built
+- **who opened a company page:** only the number per day is stored, nothing about the visitor
 - **public star reviews:** v1 has none, see section 4 of `rules-and-flows.md`
 
 ## 3. Fields and data types
@@ -92,7 +95,7 @@ Legend:
 | `price_level` | TEXT | | | `low`, `medium` or `high` |
 | `min_order_cents` | INTEGER | | | Minimum order value, used for matching (rule 5) |
 | `languages` | TEXT | | | e.g. `de,en` |
-| `is_verified` | INTEGER | | ✅ | 0 or 1, the Verified badge (rule 8) |
+| `is_verified` | INTEGER | | ✅ | 0 or 1: the admin approved the Verified badge. It shows only while all criteria of rule 8 hold too |
 | `claimed_at` | TEXT | | | |
 | `created_at`, `updated_at` | TEXT | | ✅ | Default `now` |
 
@@ -188,6 +191,14 @@ The composite primary key means a maker can receive the same request only once. 
 | `payment_failed_at` | TEXT | | | Starts the 7-day grace period (Flow C step 6) |
 | `created_at` | TEXT | | ✅ | Default `now` |
 
+### `maker_page_views`
+
+| Field | Type | Key | Req | Notes |
+|---|---|---|:-:|---|
+| `maker_id` | INTEGER | PK, FK → `makers.id` | ✅ | On maker delete: cascade |
+| `day` | TEXT | PK | ✅ | `YYYY-MM-DD` in UTC |
+| `views` | INTEGER | | ✅ | More than 0. Visits by the owner and the admin don't count |
+
 ### `complaints`
 
 | Field | Type | Key | Req | Notes |
@@ -215,6 +226,7 @@ Confirmed complaints over 6 months are counted for rule 13.
 | `makers` → `claims` | One-to-many | A listing can have several claim attempts (e.g. one rejected, then one approved) |
 | `users` → `claims` | One-to-many | The user who made each claim |
 | `makers` → `subscriptions` | One-to-many | One row per period: trial, then monthly or yearly |
+| `makers` → `maker_page_views` | One-to-many | One row per listing and day |
 | `makers` → `quote_requests` (`ordered_maker_id`) | One-to-many (optional) | Which maker the architect ordered from, if they answered the follow-up |
 | `quote_request_recipients` → `complaints` | One-to-many | Composite FK: a complaint is about one maker's handling of one request |
 | `users` → `complaints` | One-to-many | The architect who reported it |
@@ -226,6 +238,8 @@ Confirmed complaints over 6 months are counted for rule 13.
 ## 5. ER diagram
 
 ![ArchMakers ER Diagram](./data-model.png)
+
+The picture shows migrations 001 and 002. `maker_page_views` (migration 003) is in the source below, but the picture hasn't been exported again yet.
 
 **Crow's foot notation:**
 - `||` exactly one
@@ -244,6 +258,7 @@ The diagram source is in [`data-model.dbml`](data-model.dbml), written in DBML f
 |---|---|
 | `001_initial_schema.sql` | Tables 1–10 above |
 | `002_auth_and_quote_acceptance.sql` | Sign-in: `users.password_hash` and the `sessions` table. Accepting a quote: `quote_requests.status` and `accepted_at`, `quote_request_recipients.accepted_at` and the unique index that allows one accepted quote per request ([`flow-1.md`](flow-1.md), rule 18) |
+| `003_maker_page_views.sql` | New table `maker_page_views` for the Pro stats ([`flow-3.md`](flow-3.md)). Changes no existing table |
 
 ### Running them
 
@@ -274,6 +289,6 @@ npm run migrate
 DATABASE_PATH=data/test.db npm run migrate
 ```
 
-**Next changes:** add a new file such as `003_add_something.sql`. Never edit a migration after it has been applied.
+**Next changes:** add a new file such as `004_add_something.sql`. Never edit a migration after it has been applied.
 
 **In Git:** the migration files are tracked. The database files (`*.db`, `*.db-journal`, `*.db-shm`, `*.db-wal`) are ignored by `.gitignore`.

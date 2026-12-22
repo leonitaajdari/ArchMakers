@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router';
 import { homePathFor, useAuth } from '../context/AuthContext.jsx';
 import Field from '../components/ui/Field.jsx';
-import { LoadingState, Notice } from '../components/ui/States.jsx';
+import { Notice } from '../components/ui/States.jsx';
+import { AccountPageSkeleton } from '../components/ui/Skeleton.jsx';
 
 const PASSWORD_MIN = 10; // same as server/src/validators/account.js
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -20,7 +21,7 @@ export default function SignUpPage() {
   const [formError, setFormError] = useState(null);
   const [sending, setSending] = useState(false);
 
-  if (status === 'loading') return <LoadingState label="Checking your sign-in…" />;
+  if (status === 'loading') return <AccountPageSkeleton label="Checking your sign-in…" />;
   if (user) return <Navigate to={next ?? homePathFor(user)} replace />;
 
   const change = (name) => (event) => setValues({ ...values, [name]: event.target.value });
@@ -73,7 +74,7 @@ export default function SignUpPage() {
         Already have an account? <Link to={`/sign-in${next ? `?next=${encodeURIComponent(next)}` : ''}`}>Sign in</Link>
       </p>
       <p className="page-aside">
-        Are you a model maker? Maker accounts come with a claimed company listing. Claiming opens soon.
+        Are you a model maker? Open your company's page from the link we sent you and choose "Claim this listing".
       </p>
     </section>
   );

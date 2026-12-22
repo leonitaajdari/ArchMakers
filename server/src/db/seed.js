@@ -73,6 +73,30 @@ export const SEED_MAKERS = [
   },
 ];
 
+// Listings nobody owns yet, to try claiming (docs/flow-2.md, section 10). Added only
+// when missing, so running the seed again never undoes a claim. The phone numbers are
+// made up for testing.
+export const SEED_UNCLAIMED = [
+  {
+    name: 'Modellwerkstatt München-Giesing GmbH',
+    slug: 'modellwerkstatt-muenchen-giesing',
+    city: 'Munich',
+    website: 'https://www.modellwerkstatt-giesing.test',
+    email: 'info@modellwerkstatt-giesing.test',
+    phone: '+49 89 99998123',
+    categories: ['3d_printing', 'model_studio'],
+  },
+  {
+    name: 'Laserschnitt Ehrenfeld',
+    slug: 'laserschnitt-ehrenfeld',
+    city: 'Cologne',
+    website: 'https://www.laserschnitt-ehrenfeld.test',
+    email: 'hallo@laserschnitt-ehrenfeld.test',
+    phone: '+49 221 4710456',
+    categories: ['laser_cutting'],
+  },
+];
+
 export async function seedDevData(db) {
   // Hash first: hashing is async, and a better-sqlite3 transaction must not wait.
   const passwordHash = await hashPassword(SEED_PASSWORD);
@@ -116,9 +140,19 @@ export async function seedDevData(db) {
       for (const material of maker.materials) addMaterial.run(id, material);
       addTrial.run(id, id);
     }
+
+    const addUnclaimed = db.prepare(
+      `INSERT INTO makers (name, slug, city, website, public_email, phone)
+       VALUES (@name, @slug, @city, @website, @email, @phone)
+       ON CONFLICT (slug) DO NOTHING RETURNING id`,
+    );
+    for (const { categories, ...listing } of SEED_UNCLAIMED) {
+      const added = addUnclaimed.get(listing); // undefined = it already exists: leave it alone
+      if (added) for (const category of categories) addCategory.run(added.id, category);
+    }
   })();
 
-  return { users: SEED_USERS.length, makers: SEED_MAKERS.length };
+  return { users: SEED_USERS.length, makers: SEED_MAKERS.length + SEED_UNCLAIMED.length };
 }
 
 export async function seedIfDevelopment(db) {

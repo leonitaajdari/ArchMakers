@@ -103,6 +103,12 @@
   overflow-wrap: anywhere;
 }
 
+.card-title a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
 .list {
   list-style: none;
   margin: 0;
@@ -153,6 +159,49 @@
 .badge-strong {
   background: var(--brand-fill);
   color: var(--white);
+}
+
+.card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+}
+
+.maker-description {
+  margin-bottom: var(--space-4);
+}
+
+.photo-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-4);
+  grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr));
+}
+
+.photo-grid img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--chip);
+}
+
+.photo-form {
+  margin-top: var(--space-5);
+}
+
+/* Read by screen readers, not shown: tells buttons with the same label apart */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 /* ---- Quotes ---- */
@@ -287,6 +336,7 @@
   font-size: 15px;
   font-weight: 600;
   color: var(--danger-text);
+  overflow-wrap: anywhere; /* it can contain a long file name */
 }
 
 .choice-row {
@@ -376,6 +426,7 @@ button.button {
   border: 1px solid var(--line-strong);
   background: var(--surface);
   margin-bottom: var(--space-4);
+  overflow-wrap: anywhere;
 }
 
 .notice-error {
@@ -408,24 +459,33 @@ button.button {
   color: var(--danger-text);
 }
 
-.state-spinner {
-  width: 28px;
-  height: 28px;
-  border: 3px solid var(--line);
-  border-top-color: var(--brand-text);
-  border-radius: 50%;
-  animation: spin 0.8s linear infinite;
-}
+/* ---- Short animations: loaded content fades in, a dialog rises a little ----
+   Only opacity and transform, so nothing else on the page moves. Off for
+   people who ask for less motion. */
+@media (prefers-reduced-motion: no-preference) {
+  .appear {
+    animation: appear 0.18s ease-out;
+  }
 
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
+  .dialog[open] {
+    animation: appear 0.18s ease-out;
+  }
+
+  .dialog[open]::backdrop {
+    animation: fade 0.18s ease-out;
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .state-spinner {
-    animation: none;
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
   }
 }
 
@@ -454,4 +514,70 @@ button.button {
   flex-wrap: wrap;
   gap: var(--space-3);
   margin-top: var(--space-2);
+}
+
+/* ---- Plan (Flow 3) ---- */
+.notice-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 600;
+  color: inherit;
+  text-decoration: underline;
+}
+
+.plan-title {
+  margin-bottom: var(--space-5);
+}
+
+.criteria {
+  list-style: none;
+  margin: var(--space-3) 0 var(--space-4);
+  padding: 0;
+  display: grid;
+  gap: var(--space-2);
+}
+
+.criteria li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.compare {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.compare th,
+.compare td {
+  padding: var(--space-2);
+  text-align: left;
+  vertical-align: top;
+}
+
+.compare th[scope='row'] {
+  padding-left: 0;
+  font-weight: 400;
+  color: var(--text-soft);
+}
+
+.compare tbody tr {
+  border-top: 1px solid var(--line);
+}
+
+.test-payment {
+  border-top: 1px dashed var(--line-strong);
+  padding-top: var(--space-3);
+}
+
+.test-payment legend {
+  float: left; /* below the dashed line instead of on it */
+  width: 100%;
+}
+
+.photo-grid-small {
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
 }

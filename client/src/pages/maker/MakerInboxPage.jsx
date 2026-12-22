@@ -2,15 +2,10 @@
 import { Link } from 'react-router';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { useApiData } from '../../hooks/useApiData.js';
-import { EmptyState, ErrorState, LoadingState } from '../../components/ui/States.jsx';
-import { CATEGORY_LABELS, formatDate, scaleLabel } from '../../utils/format.js';
-
-export const OUTCOME_LABELS = {
-  new: 'New: send your quote',
-  waiting: 'Quote sent',
-  accepted: 'Accepted',
-  not_selected: 'Not selected',
-};
+import PlanAlert from '../../components/plans/PlanAlert.jsx';
+import { EmptyState, ErrorState } from '../../components/ui/States.jsx';
+import { ListShape, Loading } from '../../components/ui/Skeleton.jsx';
+import { CATEGORY_LABELS, formatDate, OUTCOME_LABELS, replyByText, scaleLabel } from '../../utils/format.js';
 
 export default function MakerInboxPage() {
   const { user } = useAuth();
@@ -25,13 +20,14 @@ export default function MakerInboxPage() {
         </div>
       </div>
 
-      {loading && !data && <LoadingState label="Loading your requests…" />}
+      <PlanAlert />
+      {loading && !data && <Loading label="Loading your requests…"><ListShape /></Loading>}
       {error && <ErrorState error={error} title="Your inbox could not load" onRetry={reload} />}
       {data && data.requests.length === 0 && (
         <EmptyState title="Your inbox is empty">New quote requests from architects appear here. Replying within 48 hours keeps your response rate high.</EmptyState>
       )}
       {data && data.requests.length > 0 && (
-        <ul className="list">
+        <ul className="list appear">
           {data.requests.map((request) => (
             <li key={request.id} className="card list-item">
               <div className="list-main">
@@ -41,6 +37,7 @@ export default function MakerInboxPage() {
                 <p className="list-meta">
                   From {request.architectName} · needed by {formatDate(request.deadline)}
                 </p>
+                {request.outcome === 'new' && <p className="list-meta">{replyByText(request)}</p>}
               </div>
               <span className={`badge${request.outcome === 'new' || request.outcome === 'accepted' ? ' badge-strong' : ''}`}>
                 {OUTCOME_LABELS[request.outcome]}

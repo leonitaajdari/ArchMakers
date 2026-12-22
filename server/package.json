@@ -12,7 +12,8 @@
     "start": "node src/index.js",
     "test": "node --test",
     "migrate": "node --env-file-if-exists=.env src/db/migrate.js",
-    "seed": "node --env-file-if-exists=.env src/db/seed.js"
+    "seed": "node --env-file-if-exists=.env src/db/seed.js",
+    "plan:simulate": "node --env-file-if-exists=.env src/services/plans/simulate.js"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.17.0",

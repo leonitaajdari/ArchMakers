@@ -1,4 +1,4 @@
-// ArchMakers — data model (matches server/src/db/migrations/001_initial_schema.sql)
+// ArchMakers — data model (matches server/src/db/migrations/001 to 003)
 // Paste this into https://dbdiagram.io to view or export the diagram.
 
 Project ArchMakers {
@@ -161,6 +161,16 @@ Table subscriptions {
   }
 }
 
+Table maker_page_views {
+  maker_id integer [not null]
+  day text [not null, note: 'YYYY-MM-DD in UTC (migration 003)']
+  views integer [not null, note: 'more than 0; only the number, nothing about the visitor']
+
+  indexes {
+    (maker_id, day) [pk]
+  }
+}
+
 Table complaints {
   id integer [pk]
   architect_id integer [not null]
@@ -188,6 +198,7 @@ Ref: quote_requests.ordered_maker_id > makers.id [delete: set null]
 Ref: claims.maker_id > makers.id [delete: cascade]
 Ref: claims.user_id > users.id [delete: cascade]
 Ref: subscriptions.maker_id > makers.id [delete: cascade]
+Ref: maker_page_views.maker_id > makers.id [delete: cascade]
 Ref: complaints.architect_id > users.id [delete: cascade]
 
 // Many-to-many: quote_requests <-> makers through quote_request_recipients

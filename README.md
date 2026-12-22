@@ -6,6 +6,7 @@ Project by **Leonita Ajdari**, Rapid AI Development course.
 - **Weekend 1:** idea, business and brand, before any code.
 - **Weekend 2:** landing page, back end, data model.
 - **Weekend 3:** sign-in with roles, and Flow 1: an architect sends one request with a 3D file to up to 5 makers, the makers reply with a price and a delivery date, and the architect accepts exactly one quote.
+- **Weekend 4:** Flow 2: a maker claims a listing, the admin approves it, and the maker completes it and answers or declines requests. Flow 3: the free Pro trial, stats, paying for Pro (test payment only), cancelling, and the Verified badge.
 
 ## Run it (three commands)
 
@@ -35,7 +36,9 @@ All use the password `archmakers-dev`. They are made-up test accounts, created b
 | Maker | `druckwerk@archmakers.test`, `hamburg-nord@archmakers.test`, `krasniqi@archmakers.test` |
 | Admin | `admin@archmakers.test` |
 
-You can also sign up: a new account is always an architect. How to walk through Flow 1 and how to try to break it: [`docs/flow-1.md`](docs/flow-1.md), section 10. Screenshots of every step and every refusal: [`docs/flow-1-evidence.pdf`](docs/flow-1-evidence.pdf).
+`npm run migrate` also adds two unclaimed listings to claim: `/makers/modellwerkstatt-muenchen-giesing` and `/makers/laserschnitt-ehrenfeld`.
+
+You can also sign up: a new account is always an architect. A maker account is created by claiming a listing. Flows 2 and 3 have their own walkthroughs in section 10 of [`docs/flow-2.md`](docs/flow-2.md) and [`docs/flow-3.md`](docs/flow-3.md). How to walk through Flow 1 and how to try to break it: [`docs/flow-1.md`](docs/flow-1.md), section 10. Screenshots of every step and every refusal: [`docs/flow-1-evidence.pdf`](docs/flow-1-evidence.pdf).
 
 ## Docs
 
@@ -48,6 +51,8 @@ You can also sign up: a new account is always an architect. How to walk through 
 | [`docs/stack.md`](docs/stack.md) | Weekend 2: tech stack (React + Vite, Express, SQLite) and why |
 | [`docs/data-model.md`](docs/data-model.md) | Weekend 2: tables, relationships, ER diagram, migrations |
 | [`docs/flow-1.md`](docs/flow-1.md) | Weekend 3: Flow 1 (request → quote → accept), who sees what, rules, API, test logins |
+| [`docs/flow-2.md`](docs/flow-2.md) | Weekend 4: Flow 2 (claim → approve → complete → reply or decline) |
+| [`docs/flow-3.md`](docs/flow-3.md) | Weekend 4: Flow 3 (trial → stats → pay → cancel, Verified badge) |
 | [`docs/flow-1-evidence.pdf`](docs/flow-1-evidence.pdf) | Weekend 3: proof of Flow 1, with a screenshot of every step, the refusals (signed out, wrong role, someone else's data, broken rule), the database check and the test run (31 pages) |
 | [`CLAUDE.md`](CLAUDE.md) | Project rules and commands for working with Claude |
 

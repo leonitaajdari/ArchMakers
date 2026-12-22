@@ -4,7 +4,7 @@
 
 ArchMakers is a website where architects find 3D printing, laser-cutting and model-making companies that do architecture work, and request quotes from up to five of them with one form. Architects use it for free. Makers list themselves for free and can upgrade to Pro. ArchMakers never handles money between architects and makers.
 
-Current state (Weekend 3): the landing page, sign-in pages and the Flow 1 screens (React Router), and an Express API with `GET /health`, sign-up/sign-in/sign-out (`/api/auth/*`, Passport + Argon2, session cookie), and Archie (`POST /api/archie`, `POST /api/archie/check`, architects only). Every `/api` route except register and login needs a signed-in user. Migrations 001 and 002, plus a development seed. Flow 1 (`docs/flow-1.md`: an architect sends a request, makers quote, the architect accepts one) works end to end; its endpoints are under `/api/requests`, `/api/makers` and `/api/maker`.
+Current state (Weekend 4): the landing page, sign-in pages and the Flow 1 screens (React Router), and an Express API with `GET /health`, sign-up/sign-in/sign-out (`/api/auth/*`, Passport + Argon2, session cookie), and Archie (`POST /api/archie`, `POST /api/archie/check`, architects only). Every `/api` route needs a signed-in user, except register, register-maker, login, the public company page `GET /api/makers/:slug` and its photos. Migrations 001 to 003, plus a development seed. Flow 1 (`docs/flow-1.md`: an architect sends a request, makers quote, the architect accepts one) works end to end; its endpoints are under `/api/requests`, `/api/makers` and `/api/maker`. Flow 2 (`docs/flow-2.md`: claim a listing, admin approval, edit the listing, decline) and Flow 3 (`docs/flow-3.md`: trial, Pro, stats, cancel, Verified) work too, with `/api/claims` and `/api/admin`. Paying for Pro is a test payment in development and switched off in production: no payment provider is chosen yet.
 
 ## Technology stack
 
@@ -24,13 +24,13 @@ ArchMakers/
 ├── CLAUDE.md, README.md
 ├── package.json            # root scripts: install, migrate, dev
 ├── docs/                   # source of truth: business, brand book, rules, stack, data model
-│   ├── flow-1.md           # Flow 1: steps, rules, API, screens, test logins
+│   ├── flow-1.md, flow-2.md, flow-3.md  # steps, rules, API, screens; test logins in flow-1.md
 │   └── brand/              # official logo and Archie files
 ├── client/                 # front end (React + Vite)
 │   └── src/
 │       ├── App.jsx         # routes and who may open them (RequireRole)
-│       ├── pages/          # HomePage, SignIn, SignUp, AccessDenied, NotFound; architect/ and maker/ flow screens
-│       ├── components/     # layout/, landing/, ui/ (Field, States), auth/ (RequireRole), quotes/
+│       ├── pages/          # HomePage, SignIn, SignUp, AccessDenied, NotFound, MakerPage, ClaimPage; architect/, maker/ and admin/ flow screens
+│       ├── components/     # layout/, landing/, ui/ (Field, States, ConfirmDialog), auth/ (RequireRole, RequireListing), quotes/, makers/, plans/
 │       ├── api/            # client.js: the only place that calls the API (fetch + error shape)
 │       ├── context/        # AuthContext.jsx: who is signed in
 │       ├── hooks/, utils/  # useApiData (loading/error/data), labels and date/price formats
@@ -42,12 +42,12 @@ ArchMakers/
     └── src/
         ├── index.js, app.js, loadEnvFile.js (reads server/.env; see the comment for why not --env-file)
         ├── config/         # env.js (settings), database.js (SQLite connection)
-        ├── routes/         # health, auth, archie (*.routes.js)
-        ├── middleware/     # auth.js: requireAuth (401), requireRole (403)
-        ├── services/       # archie/: prompts, schemas, Claude calls; auth/: Passport, Argon2, SQLite session store
+        ├── routes/         # one *.routes.js per area; flow tests next to them
+        ├── middleware/     # auth.js: requireAuth (401), requireRole (403); requireListing.js: maker with a claimed listing
+        ├── services/       # archie/: prompts, schemas, Claude calls; auth/: Passport, Argon2, SQLite session store; requests/, makers/ (claims, listing, response rate, Verified), plans/ (Pro or Free, limits, stats), billing/ (test payment)
         ├── validators/     # quoteRequest.js (rules 2–3), requestCheck.js (rule 16), account.js, archieChat.js, archieCheck.js; *.test.js next to them (npm test)
         ├── testing/        # testServer.js: real app + temporary database for route tests
-        └── db/             # migrate.js, seed.js (dev test users) + migrations/001…, 002…
+        └── db/             # migrate.js, seed.js (dev test users) + migrations/001… to 003…
 ```
 
 Empty folders with `.gitkeep` (controllers, services, middleware, …) are reserved for later parts.
@@ -66,13 +66,15 @@ Other commands:
 - `npm run build` builds the front end.
 - `npm run dev --prefix client` or `npm run dev --prefix server` runs one side only.
 - `npm run seed` adds the test users again (never in production). Logins: `docs/flow-1.md`, section 10.
-- `npm test` runs the server tests (24, including the two Flow 1 tests in `docs/flow-1.md` section 8).
+- `npm test` runs **all** automated tests (87, all in `server/`; what they prove: section 8 of each flow doc). On a clean clone run `npm install` first (Node 22.9 or newer). Nothing else is needed: no `.env`, no keys, no `npm run migrate`, no running server. Every test file makes its own temporary database and upload folder and deletes them afterwards. Mail and AI are faked, so no test sends an email or calls Claude.
+- A new endpoint needs a test that it works and a test that it refuses (status, error code, and nothing changed in the database).
+- `npm run plan:simulate -- <maker email or slug> <event>` moves one listing's plan in time (never in production). Events: `trial-ending`, `trial-ended`, `renewed`, `payment-failed`, `grace-ended`, `period-ended`.
 
 No `.env` files are needed: the defaults are in `server/.env.example` and `client/.env.example`. Without `SESSION_SECRET` the server uses a public development-only value and prints a warning; in production it refuses to start.
 
 Archie (the quote-request assistant, `docs/rules-and-flows.md` rule 15) uses the Claude API. Its key, `ANTHROPIC_API_KEY`, is optional and goes only in `server/.env`. Never put it in client code, a `VITE_` variable, a commit or a chat. Without the key the app runs normally and Archie is switched off.
 
-A schema change is a new file, `server/src/db/migrations/002_….sql`. Never edit `001`, then update `docs/data-model.md`, `docs/data-model.dbml` and `docs/data-model.png`.
+A schema change is a new file, `server/src/db/migrations/004_….sql`. Never edit an existing one, then update `docs/data-model.md`, `docs/data-model.dbml` and `docs/data-model.png`.
 
 ## Rules for Claude
 

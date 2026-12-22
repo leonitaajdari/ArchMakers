@@ -35,6 +35,10 @@
   padding: 0;
 }
 
+.site-nav-space {
+  height: 44px;
+}
+
 .site-nav a {
   display: inline-flex;
   align-items: center;

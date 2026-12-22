@@ -63,21 +63,23 @@ ArchMakers is a directory of 3D printing, laser-cutting and model-making compani
 1. A maker finds their company page (from our outreach email, Instagram DM or a Google search), marked **"Unclaimed: is this your company?"**
 2. They click **Claim this listing** and create an account.
 3. They prove it's their company: either an email from the company's own domain, or a code sent to the phone number on their public website or Google listing. If neither works, the admin checks by hand.
+   - **For now:** the admin checks every claim by hand. Domain email and phone codes need a mail and a phone service. See [`flow-2.md`](flow-2.md).
 4. The listing becomes **claimed (Free)**. They edit their details: categories, scales, materials, lead time, express yes or no, price level, minimum order value, languages, and photos (max 3 on Free).
 5. When a matching quote request arrives, they get an email and see it in their inbox.
 6. They open the request, download the file, and either:
    - **reply** with a price, delivery date and a short message, or
-   - **decline** with one click and a reason ("too busy", "outside my scales", "budget too low").
+   - **decline** with one click and a reason ("too busy", "outside my scales", "budget too low", "other").
 7. Replying or declining within **48 hours** keeps their response rate high. Silence lowers it.
 
 ### Flow C — Maker upgrades to Pro (and cancels)
 
-1. Every newly claimed maker gets **Pro free for 3 months**.
+1. Every newly claimed maker gets **Pro free for 3 months**, starting when the admin approves the claim, once per listing.
 2. Near the end of the trial, the maker sees their stats ("You received 14 requests and 230 page views") and an offer to keep Pro.
 3. They choose **monthly** (€29 in Germany / €9 in North Macedonia and Kosovo) or **yearly** (two months free).
 4. They pay through the payment provider. Pro is active immediately: top position in its category, unlimited photos and requests, stats, and the Verified badge once its criteria are met.
 5. **Cancel:** in account settings, one click on "Cancel Pro". Pro stays active until the end of the paid period, then the listing becomes Free. It isn't deleted.
 6. If a payment fails, the maker gets an email and **7 days** to fix it before falling back to Free.
+   - **For now:** no payment provider or mail provider is chosen. In development a test payment takes the provider's place, and the warning appears on the site instead of by email. In production nobody can buy Pro yet. See [`flow-3.md`](flow-3.md).
 
 ---
 
@@ -89,7 +91,7 @@ ArchMakers is a directory of 3D printing, laser-cutting and model-making compani
 4. **One request goes to at most 5 makers.** An architect can send at most **10 requests per day**, to stop spam.
 5. **Makers only receive matching requests**: the request must fit their categories, scales and minimum order value.
 6. **Makers must reply or decline within 48 hours.** The response rate shown on their page counts the last 90 days.
-7. **Free makers receive their first 3 requests per month.** Later requests that month go to other matching makers, and the Free maker sees "You missed 4 requests. Upgrade to Pro."
+7. **Free makers receive their first 3 requests per month.** Later requests that month go to other matching makers (a Free maker at the limit isn't shown to architects until the next month), and the Free maker sees "You missed 4 requests. Upgrade to Pro."
 8. **"Verified" requires all of:** a claimed listing, an active Pro plan, at least 5 photos of real architecture work, and a response rate of at least 80%. If any of these is lost, the badge disappears automatically.
 9. **Unclaimed listings show only public business information** (name, city, website, services). Any company can ask to be removed, and we remove it within **48 hours**.
 10. **Uploaded files are confidential:** only the makers the request was sent to can download them. Files are **deleted 60 days** after the request.

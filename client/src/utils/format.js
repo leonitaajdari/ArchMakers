@@ -15,6 +15,14 @@ export const BUDGET_LABELS = {
 };
 
 export const DELIVERY_LABELS = { ship: 'Shipping', pickup: 'Pickup' };
+export const PRICE_LEVEL_LABELS = { low: 'Low', medium: 'Medium', high: 'High' };
+export const LANGUAGE_LABELS = { de: 'German', en: 'English', sq: 'Albanian', mk: 'Macedonian' };
+export const DECLINE_LABELS = {
+  too_busy: 'Too busy',
+  outside_scales: 'Outside my scales',
+  budget_too_low: 'Budget too low',
+  other: 'Other',
+};
 
 // 29500 → "€295"
 export const formatEuro = (cents) =>
@@ -47,3 +55,30 @@ export function inDays(iso) {
 }
 
 export const scaleLabel = (scale) => `1:${scale}`;
+
+// "1:50–1:500", or null when the maker hasn't filled in the scales yet
+export const scaleRange = ({ scaleFrom, scaleTo }) => (scaleFrom && scaleTo ? `${scaleLabel(scaleFrom)}–${scaleLabel(scaleTo)}` : null);
+
+// A saved moment, "2026-12-16 23:30:00" in UTC, as a date in Berlin: "Thu, 17 Dec 2026"
+const momentOptions = { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Europe/Berlin' };
+const parseMoment = (utc) => new Date(`${utc.replace(' ', 'T')}Z`);
+export const formatMoment = (utc) => parseMoment(utc).toLocaleDateString('en-GB', momentOptions);
+export const formatMomentTime = (utc) =>
+  parseMoment(utc).toLocaleString('en-GB', { ...momentOptions, hour: '2-digit', minute: '2-digit' });
+export const isPast = (utc) => parseMoment(utc) < new Date();
+
+// Rule 6, calculated by the API
+export const rateLabel = (percent) => (percent === null ? 'No response rate yet' : `Answers ${percent}% of requests within 48 hours`);
+
+// What became of a request, as the maker sees it
+export const OUTCOME_LABELS = {
+  new: 'New: send your quote',
+  waiting: 'Quote sent',
+  accepted: 'Accepted',
+  not_selected: 'Not selected',
+  declined: 'Declined',
+};
+
+// Rule 6: 48 hours to answer. Later still works, but lowers the response rate.
+export const replyByText = (request) =>
+  isPast(request.replyBy) ? `The 48 hours ended ${formatMomentTime(request.replyBy)}` : `Reply by ${formatMomentTime(request.replyBy)}`;
