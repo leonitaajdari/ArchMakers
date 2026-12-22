@@ -4,7 +4,7 @@
 
 This flow is Flow B (steps 1–7) from [`rules-and-flows.md`](rules-and-flows.md), "Maker claims a listing and replies to requests". Without it, maker accounts exist only in the dev seed. Receiving a request and sending a quote (Flow B steps 5–6) already work in [`flow-1.md`](flow-1.md) and are reused here, not built again.
 
-**Status:** planned. Endpoints are marked **exists** or **proposed**. Nothing marked proposed is built yet.
+**Status:** built and tested. "New" in the API table marks endpoints added with this flow.
 
 | | |
 |---|---|
@@ -45,12 +45,12 @@ This flow is Flow B (steps 1–7) from [`rules-and-flows.md`](rules-and-flows.md
 
 | # | Flow B | Actor | Screen | Endpoint | Rules | Saved result |
 |---|:-:|---|---|---|---|---|
-| 1 | 1 | Visitor | Company page `/makers/:slug` | `GET /api/makers/:slug` (proposed) | 9 | — |
-| 2 | 2 | Visitor → Maker, waiting | Claim form `/makers/:slug/claim`, then `/maker/claim` | `POST /api/auth/register-maker` (proposed), `GET /api/claims/mine` (proposed), `POST /api/claims` (proposed) | One pending claim per account | `users` row (role `maker`), `claims` row `pending`, `sessions` row |
-| 3 | 3 | Admin | Claims `/admin/claims` | `GET /api/admin/claims`, `POST /api/admin/claims/:id/approve`, `POST /api/admin/claims/:id/reject` (all proposed) | A listing has one owner | Claim decided; listing `claimed` with an owner; 3-month trial |
-| 4 | 4 | Maker | My listing `/maker/listing` | `GET` and `PUT /api/maker/listing`, `POST /api/maker/listing/photos`, `DELETE /api/maker/listing/photos/:photoId` (all proposed) | Photo limit | `makers`, `maker_categories`, `maker_materials`, `maker_photos` |
+| 1 | 1 | Visitor | Company page `/makers/:slug` | `GET /api/makers/:slug` | 9 | — |
+| 2 | 2 | Visitor → Maker, waiting | Claim form `/makers/:slug/claim`, then `/maker/claim` | `POST /api/auth/register-maker`, `GET /api/claims/mine`, `POST /api/claims` | One pending claim per account | `users` row (role `maker`), `claims` row `pending`, `sessions` row |
+| 3 | 3 | Admin | Claims `/admin/claims` | `GET /api/admin/claims`, `POST /api/admin/claims/:id/approve`, `POST /api/admin/claims/:id/reject` | A listing has one owner | Claim decided; listing `claimed` with an owner; 3-month trial |
+| 4 | 4 | Maker | My listing `/maker/listing` | `GET` and `PUT /api/maker/listing`, `POST /api/maker/listing/photos`, `DELETE /api/maker/listing/photos/:photoId` | Photo limit | `makers`, `maker_categories`, `maker_materials`, `maker_photos` |
 | 5 | 5 | Maker | Inbox `/maker/requests` | `GET /api/maker/requests` (exists) | 5, 10 | — |
-| 6 | 6 | Maker | Request `/maker/requests/:id` | `GET /api/maker/requests/:id`, `GET /api/requests/:id/file`, `POST /api/maker/requests/:id/quote` (exist), `POST /api/maker/requests/:id/decline` (proposed) | 10, 18 | Recipient row `replied` or `declined` |
+| 6 | 6 | Maker | Request `/maker/requests/:id` | `GET /api/maker/requests/:id`, `GET /api/requests/:id/file`, `POST /api/maker/requests/:id/quote` (exist), `POST /api/maker/requests/:id/decline` | 10, 18 | Recipient row `replied` or `declined` |
 | 7 | 7 | Maker | My listing and company page | `GET /api/maker/listing`, `GET /api/makers/:slug` | 6 | — (calculated) |
 
 Every signed-in step gives 401 when signed out (the page redirects to sign-in and comes back) and 403 for the wrong role ("Access denied" page). The steps below list only what is specific to them.
@@ -59,7 +59,7 @@ Every signed-in step gives 401 when signed out (the page redirects to sign-in an
 
 - **Who and whose data:** anyone. Public data of one listing.
 - **Screen:** `/makers/:slug`, opened from a link we sent or from Google. An unclaimed page is marked **"Unclaimed: is this your company?"** with a **Claim this listing** button. Architects, admins and makers who already own a listing see the mark without the button.
-- **Endpoint:** `GET /api/makers/:slug`, **proposed**, open without sign-in. The existing `GET /api/makers?category=&scale=` stays for architects only.
+- **Endpoint:** `GET /api/makers/:slug`, open without sign-in. The existing `GET /api/makers?category=&scale=` stays for architects only.
 - **Input:** the slug in the address.
 - **Response:** `{ maker }` with name, slug, city, website, categories and status. A claimed listing adds description, scales, materials, lead time, express, price level, minimum order, languages, photos and response rate.
 - **Saved:** nothing.
@@ -70,19 +70,19 @@ Every signed-in step gives 401 when signed out (the page redirects to sign-in an
 
 - **Who and whose data:** a visitor, for one unclaimed listing. After this step, a waiting maker sees only their own claim.
 - **Screen:** `/makers/:slug/claim`, from **Claim this listing**. It repeats the company name and city, then asks for name, email and password. After sending, `/maker/claim` shows "We're checking your claim for Modellbau Krasniqi-Dervishaj GmbH" and explains that we contact the company on its public phone number or email.
-- **Endpoint:** `POST /api/auth/register-maker`, **proposed**. It creates the account and the claim together, so an account without a claim can't appear. `GET /api/claims/mine`, **proposed**, feeds the status page.
+- **Endpoint:** `POST /api/auth/register-maker`. It creates the account and the claim together, so an account without a claim can't appear. `GET /api/claims/mine`, feeds the status page.
 - **Input:** `{ slug, name, email, password }`. A `role`, `maker_id` or `status` in the body is ignored.
 - **Response:** 201 `{ user, claim }`. `user.maker` is `null` until approval.
 - **Saved, in one transaction:** `users` row with role `maker`; `claims` row with method `manual`, status `pending`. Then a session, as in Flow 1 sign-up.
 - **Back end enforces:** the same account checks as sign-up; the listing exists and is `unclaimed`. Several people may have a pending claim on one listing. The admin decides who is right.
 - **Success:** the status page. **Failures:** wrong fields → 400 under each field; email in use → 409 under the email field; listing claimed meanwhile → 409 "This listing has already been claimed."; unknown or hidden listing → 404.
-- **Claiming again:** a maker whose claim was rejected signs in and claims from a company page with one click, without a new account: `POST /api/claims` with `{ slug }`, **proposed**, 201 `{ claim }`. It refuses a second pending claim (409 "You already have a claim waiting.") and a maker who owns a listing (409 "Your account already has a listing.").
+- **Claiming again:** a maker whose claim was rejected signs in and claims from a company page with one click, without a new account: `POST /api/claims` with `{ slug }`, 201 `{ claim }`. It refuses a second pending claim (409 "You already have a claim waiting.") and a maker who owns a listing (409 "Your account already has a listing.").
 
 ### Step 3: Prove it's their company
 
 - **Who and whose data:** the admin, for every pending claim.
 - **Screen:** `/admin/claims`, from the new header link **Claims**, which is also the admin's start page. Each claim shows the company, its website, public email and phone, the claimant's name and email, the date, and whether the email's domain is the same as the website's. That match is a hint, not proof, because the address isn't verified. The admin contacts the company outside the app, then clicks **Approve** or **Reject** and confirms in a dialog.
-- **Endpoints:** `GET /api/admin/claims`, `POST /api/admin/claims/:id/approve`, `POST /api/admin/claims/:id/reject`. All **proposed**.
+- **Endpoints:** `GET /api/admin/claims`, `POST /api/admin/claims/:id/approve`, `POST /api/admin/claims/:id/reject`.
 - **Input:** the claim id in the address.
 - **Response:** 200 `{ claims }`, or 200 `{ claim }` after a decision.
 - **Saved on approve, in one immediate transaction:**
@@ -98,7 +98,7 @@ Every signed-in step gives 401 when signed out (the page redirects to sign-in an
 
 - **Who and whose data:** the maker, for their own listing only.
 - **Screen:** `/maker/listing`, from the status page or the header link **My listing**. A form with the current values and a photo section below it.
-- **Endpoints:** `GET /api/maker/listing`, `PUT /api/maker/listing`, `POST /api/maker/listing/photos` (multipart), `DELETE /api/maker/listing/photos/:photoId`. All **proposed**. Pictures are shown through `GET /api/makers/:slug/photos/:photoId`, **proposed** and public.
+- **Endpoints:** `GET /api/maker/listing`, `PUT /api/maker/listing`, `POST /api/maker/listing/photos` (multipart), `DELETE /api/maker/listing/photos/:photoId`. Pictures are shown through `GET /api/makers/:slug/photos/:photoId` and public.
 - **Input:** the fields in section 4. Name, city and website are shown but not editable, because the claim was checked against them.
 - **Response:** 200 `{ listing }`; 201 `{ photo }` for an upload; 204 for a deleted photo.
 - **Saved:** one transaction updates `makers` (with `updated_at`) and replaces the rows in `maker_categories` and `maker_materials`. A photo adds a `maker_photos` row and a file with a random name in `server/uploads/photos/`, separate from the confidential 3D files.
@@ -119,7 +119,7 @@ Every signed-in step gives 401 when signed out (the page redirects to sign-in an
 
 - **Who and whose data:** the maker, one request sent to them, and only their own answer.
 - **Screen:** `/maker/requests/:id` (exists), from the inbox. The quote form stays as it is. New below it: **Decline this request** with the reasons, sent with one click.
-- **Endpoints:** view, file and quote **exist** and work as in Flow 1. `POST /api/maker/requests/:id/decline` is **proposed**.
+- **Endpoints:** view, file and quote **exist** and work as in Flow 1. `POST /api/maker/requests/:id/decline` is new.
 - **Input:** `{ reason }`: `too_busy`, `outside_scales`, `budget_too_low` or `other`.
 - **Response:** 200 `{ request }` with outcome `declined`.
 - **Saved:** the recipient row changes from `sent` to `declined`, with `decline_reason` and `responded_at`.
@@ -193,22 +193,22 @@ Errors use the shape from Flow 1: `{ "error": "code", "message": "…", "fields"
 
 | Method | Path | Status | Role | Ownership or visibility check | Success | Errors |
 |---|---|---|---|---|---|---|
-| GET | `/api/makers/:slug` | proposed | anyone | not hidden | 200 maker | 404 |
-| GET | `/api/makers/:slug/photos/:photoId` | proposed | anyone | photo belongs to this listing; not hidden | 200 picture | 404 |
-| POST | `/api/auth/register-maker` | proposed | anyone | role forced to `maker`; listing unclaimed | 201 user + claim + session cookie | 400, 404, 409 |
-| GET | `/api/claims/mine` | proposed | maker | `user_id = me` | 200 latest claim or `null` | 401, 403 |
-| POST | `/api/claims` | proposed | maker | owns no listing; no pending claim | 201 claim | 400, 401, 403, 404, 409 |
-| GET | `/api/admin/claims` | proposed | admin | pending claims | 200 list | 401, 403 |
-| POST | `/api/admin/claims/:id/approve` | proposed | admin | claim pending; listing unclaimed | 200 claim | 401, 403, 404, 409 |
-| POST | `/api/admin/claims/:id/reject` | proposed | admin | claim pending | 200 claim | 401, 403, 404, 409 |
-| GET | `/api/maker/listing` | proposed | maker | `owner_user_id = me` | 200 listing | 401, 403 |
-| PUT | `/api/maker/listing` | proposed | maker | `owner_user_id = me` | 200 listing | 400, 401, 403 |
-| POST | `/api/maker/listing/photos` (multipart) | proposed | maker | my listing; photo limit | 201 photo | 400, 401, 403, 409 |
-| DELETE | `/api/maker/listing/photos/:photoId` | proposed | maker | photo is on my listing | 204 | 401, 403, 404 |
-| GET | `/api/makers?category=&scale=&budget=` | exists, `budget` proposed | architect | claimed listings only | 200 list | 400, 401, 403 |
-| GET | `/api/maker/requests`, `/api/maker/requests/:id` | exists, outcome `declined` proposed | maker | recipient row exists | 200 | 401, 403, 404 |
+| GET | `/api/makers/:slug` | new | anyone | not hidden | 200 maker | 404 |
+| GET | `/api/makers/:slug/photos/:photoId` | new | anyone | photo belongs to this listing; not hidden | 200 picture | 404 |
+| POST | `/api/auth/register-maker` | new | anyone | role forced to `maker`; listing unclaimed | 201 user + claim + session cookie | 400, 404, 409 |
+| GET | `/api/claims/mine` | new | maker | `user_id = me` | 200 latest claim or `null` | 401, 403 |
+| POST | `/api/claims` | new | maker | owns no listing; no pending claim | 201 claim | 400, 401, 403, 404, 409 |
+| GET | `/api/admin/claims` | new | admin | pending claims | 200 list | 401, 403 |
+| POST | `/api/admin/claims/:id/approve` | new | admin | claim pending; listing unclaimed | 200 claim | 401, 403, 404, 409 |
+| POST | `/api/admin/claims/:id/reject` | new | admin | claim pending | 200 claim | 401, 403, 404, 409 |
+| GET | `/api/maker/listing` | new | maker | `owner_user_id = me` | 200 listing | 401, 403 |
+| PUT | `/api/maker/listing` | new | maker | `owner_user_id = me` | 200 listing | 400, 401, 403 |
+| POST | `/api/maker/listing/photos` (multipart) | new | maker | my listing; photo limit | 201 photo | 400, 401, 403, 409 |
+| DELETE | `/api/maker/listing/photos/:photoId` | new | maker | photo is on my listing | 204 | 401, 403, 404 |
+| GET | `/api/makers?category=&scale=&budget=` | exists, `budget` new | architect | claimed listings only | 200 list | 400, 401, 403 |
+| GET | `/api/maker/requests`, `/api/maker/requests/:id` | exists, outcome `declined` new | maker | recipient row exists | 200 | 401, 403, 404 |
 | POST | `/api/maker/requests/:id/quote` | exists | maker | recipient row exists | 201 | 400, 401, 403, 404, 409 |
-| POST | `/api/maker/requests/:id/decline` | proposed | maker | recipient row exists; request open; not answered | 200 request | 400, 401, 403, 404, 409 |
+| POST | `/api/maker/requests/:id/decline` | new | maker | recipient row exists; request open; not answered | 200 request | 400, 401, 403, 404, 409 |
 | GET | `/api/requests/:id/file` | exists | architect or maker | owner or recipient | 200 file | 401, 403, 404 |
 
 **Closed by default stays.** Three routes are opened on purpose: `/api/auth/register-maker`, `/api/makers/:slug` and its photos. The two `/api/makers` routes are mounted before the sign-in guard.
@@ -232,7 +232,7 @@ Header links: maker with a listing → Inbox, My listing; maker without one → 
 
 ## 8. Automated tests
 
-To be written with the build, in the style of `acceptQuote.test.js` (real app, temporary database).
+In the style of `acceptQuote.test.js` (real app, temporary database).
 
 | File | What it proves |
 |---|---|
@@ -240,6 +240,7 @@ To be written with the build, in the style of `acceptQuote.test.js` (real app, t
 | `server/src/routes/makerListing.test.js` | A maker can't delete another maker's photo (404), the fourth photo on Free is refused, and an unclaimed page never contains the phone number or email |
 | `server/src/routes/declineRequest.test.js` | Decline once, then a quote → 409; a maker who didn't get the request → 404; a closed request → 409 |
 | `server/src/services/makers/responseRate.test.js` | Answered at 47 and 49 hours, still waiting, closed early, older than 90 days, no requests |
+| `server/src/routes/unreadableRequests.test.js` | A photo upload that breaks off, a broken address and too much JSON give 4xx with a message, never 500, and save nothing |
 | `server/src/routes/auth.routes.test.js` | Extended: every new protected endpoint gives 401 when signed out |
 
 ## 9. Out of scope
@@ -250,7 +251,7 @@ Emails (new request, claim decided), proof by domain email or phone code, editin
 
 ## 10. Try it
 
-For after the build. Test logins are in [`flow-1.md`](flow-1.md), section 10. All use `archmakers-dev`.
+Test logins are in [`flow-1.md`](flow-1.md), section 10. All use `archmakers-dev`.
 
 1. Signed out, open the page of an unclaimed test listing. Claim it with a new `.test` email.
 2. Sign in as `admin@archmakers.test`, open **Claims** and approve it.

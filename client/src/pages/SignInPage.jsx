@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router';
 import { homePathFor, useAuth } from '../context/AuthContext.jsx';
 import Field from '../components/ui/Field.jsx';
-import { LoadingState, Notice } from '../components/ui/States.jsx';
+import { Notice } from '../components/ui/States.jsx';
+import { AccountPageSkeleton } from '../components/ui/Skeleton.jsx';
 
 // Only go back to pages on this site after signing in (never to another website)
 const safeNext = (next) => (next && next.startsWith('/') && !next.startsWith('//') ? next : null);
@@ -18,7 +19,7 @@ export default function SignInPage() {
   const [formError, setFormError] = useState(null);
   const [sending, setSending] = useState(false);
 
-  if (status === 'loading') return <LoadingState label="Checking your sign-in…" />;
+  if (status === 'loading') return <AccountPageSkeleton label="Checking your sign-in…" />;
   if (user) return <Navigate to={next ?? homePathFor(user)} replace />;
 
   const change = (name) => (event) => setValues({ ...values, [name]: event.target.value });

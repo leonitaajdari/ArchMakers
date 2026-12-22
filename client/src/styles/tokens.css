@@ -23,6 +23,7 @@
   --brand-fill: var(--burgundy); /* behind white button labels: 7.4:1 */
   --chip: var(--blush);
   --line: var(--blush);
+  --skeleton: var(--blush); /* loading placeholders */
   --grid-line: rgba(132, 63, 85, 0.07);
   --danger-text: #a3261f; /* errors only: 6.5:1 on Light, 7.4:1 on White */
   --line-strong: var(--mauve); /* form field borders (non-text, 3.1:1 on Light) */
@@ -61,6 +62,7 @@
     --brand-fill: #9a6475; /* Rose, 4% deeper: white labels 4.7:1 (Rose gives 4.4:1) */
     --chip: var(--ink-raised);
     --line: var(--ink-raised);
+    --skeleton: rgba(245, 240, 238, 0.14); /* visible on Ink and on raised cards */
     --grid-line: rgba(160, 104, 122, 0.1);
     --danger-text: #f4a09a; /* 8.1:1 on Ink, 6.3:1 on Ink raised */
   }

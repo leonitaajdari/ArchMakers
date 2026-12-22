@@ -1,29 +1,37 @@
-// The two actions that change a request's state (docs/flow-1.md, section 5).
-// Both run as ONE immediate transaction: it takes the database's write lock at
+// The actions that change a request's state (docs/flow-1.md, section 5; declining: docs/flow-2.md, step 6).
+// Each runs as ONE immediate transaction: it takes the database's write lock at
 // the start, so the "check, then change" in between can't be interleaved with
 // another request doing the same thing. The UPDATEs also repeat their
 // conditions (status = 'open', status = 'sent'), and migration 002 adds a
 // unique index and a CHECK as a last safety net.
 import { connectDatabase } from '../../config/database.js';
 
+// Can this maker still answer? A maker answers once: sent → replied or sent → declined, never back.
+function answerState(db, requestId, makerId) {
+  const row = db
+    .prepare(
+      `SELECT q.status AS myStatus, r.status AS requestStatus
+       FROM quote_request_recipients q JOIN quote_requests r ON r.id = q.quote_request_id
+       WHERE q.quote_request_id = ? AND q.maker_id = ?`,
+    )
+    .get(requestId, makerId);
+  if (!row) return 'not_found'; // not sent to this maker
+  if (row.requestStatus !== 'open') return 'closed';
+  if (row.myStatus === 'replied') return 'already_quoted';
+  if (row.myStatus === 'declined') return 'already_declined';
+  return 'ok';
+}
+
 /**
  * A maker sends their quote for a request they received.
- * @returns {{ result: 'ok' | 'not_found' | 'closed' | 'already_quoted' }}
+ * @returns {{ result: 'ok' | 'not_found' | 'closed' | 'already_quoted' | 'already_declined' }}
  */
 export function submitQuote({ requestId, makerId, priceCents, deliveryDate, message }) {
   const db = connectDatabase();
   return db
     .transaction(() => {
-      const row = db
-        .prepare(
-          `SELECT q.status AS myStatus, r.status AS requestStatus
-           FROM quote_request_recipients q JOIN quote_requests r ON r.id = q.quote_request_id
-           WHERE q.quote_request_id = ? AND q.maker_id = ?`,
-        )
-        .get(requestId, makerId);
-      if (!row) return { result: 'not_found' }; // not sent to this maker
-      if (row.requestStatus !== 'open') return { result: 'closed' };
-      if (row.myStatus !== 'sent') return { result: 'already_quoted' };
+      const result = answerState(db, requestId, makerId);
+      if (result !== 'ok') return { result };
 
       db.prepare(
         `UPDATE quote_request_recipients
@@ -31,6 +39,26 @@ export function submitQuote({ requestId, makerId, priceCents, deliveryDate, mess
          WHERE quote_request_id = ? AND maker_id = ? AND status = 'sent'`,
       ).run(priceCents, deliveryDate, message, requestId, makerId);
       return { result: 'ok' };
+    })
+    .immediate();
+}
+
+/**
+ * A maker says no to a request they received. It stays open for the other makers.
+ * @returns {{ result: 'ok' | 'not_found' | 'closed' | 'already_quoted' | 'already_declined' }}
+ */
+export function declineRequest({ requestId, makerId, reason }) {
+  const db = connectDatabase();
+  return db
+    .transaction(() => {
+      const result = answerState(db, requestId, makerId);
+      if (result !== 'ok') return { result };
+      db.prepare(
+        `UPDATE quote_request_recipients
+         SET status = 'declined', decline_reason = ?, responded_at = datetime('now')
+         WHERE quote_request_id = ? AND maker_id = ? AND status = 'sent'`,
+      ).run(reason, requestId, makerId);
+      return { result };
     })
     .immediate();
 }

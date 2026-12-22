@@ -1,6 +1,7 @@
 import { Link } from 'react-router';
 import { useApiData } from '../../hooks/useApiData.js';
-import { EmptyState, ErrorState, LoadingState } from '../../components/ui/States.jsx';
+import { EmptyState, ErrorState } from '../../components/ui/States.jsx';
+import { ListShape, Loading } from '../../components/ui/Skeleton.jsx';
 import { CATEGORY_LABELS, formatDate, scaleLabel } from '../../utils/format.js';
 
 function statusText(request) {
@@ -22,7 +23,7 @@ export default function MyRequestsPage() {
         </Link>
       </div>
 
-      {loading && !data && <LoadingState label="Loading your requests…" />}
+      {loading && !data && <Loading label="Loading your requests…"><ListShape /></Loading>}
       {error && <ErrorState error={error} title="Your requests could not load" onRetry={reload} />}
       {data && data.requests.length === 0 && (
         <EmptyState
@@ -37,7 +38,7 @@ export default function MyRequestsPage() {
         </EmptyState>
       )}
       {data && data.requests.length > 0 && (
-        <ul className="list">
+        <ul className="list appear">
           {data.requests.map((request) => (
             <li key={request.id} className="card list-item">
               <div className="list-main">

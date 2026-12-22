@@ -7,7 +7,8 @@ import { api } from '../../api/client.js';
 import DraftWithAi from '../../components/quotes/DraftWithAi.jsx';
 import Field from '../../components/ui/Field.jsx';
 import { Notice } from '../../components/ui/States.jsx';
-import { BUDGET_LABELS, CATEGORY_LABELS, DELIVERY_LABELS, scaleLabel, todayInBerlin } from '../../utils/format.js';
+import { Loading, MakerChoicesShape } from '../../components/ui/Skeleton.jsx';
+import { BUDGET_LABELS, CATEGORY_LABELS, DELIVERY_LABELS, scaleLabel, scaleRange, todayInBerlin } from '../../utils/format.js';
 
 const MAX_MAKERS = 5;
 const MAX_FILE_MB = 50;
@@ -70,7 +71,7 @@ export default function NewRequestPage() {
     if (Object.keys(fields).length) focusFirstError();
   };
 
-  // Matching makers depend on the type of model and the scale (rule 5)
+  // Matching makers depend on the type of model, the scale and the budget (rule 5)
   const canLoadMakers = values.category !== '' && validScale(values.scale);
   useEffect(() => {
     if (!canLoadMakers) {
@@ -81,7 +82,7 @@ export default function NewRequestPage() {
     setMakers((previous) => ({ ...previous, state: 'loading', error: null }));
     const timer = setTimeout(async () => {
       try {
-        const { makers: list } = await api(`/api/makers?category=${values.category}&scale=${values.scale}`);
+        const { makers: list } = await api(`/api/makers?category=${values.category}&scale=${values.scale}&budget=${values.budget_range}`);
         if (cancelled) return;
         setMakers({ state: 'ready', list, error: null });
         setMakerIds((chosen) => chosen.filter((id) => list.some((maker) => maker.id === id)));
@@ -93,7 +94,7 @@ export default function NewRequestPage() {
       cancelled = true;
       clearTimeout(timer);
     };
-  }, [canLoadMakers, values.category, values.scale, makersReload]);
+  }, [canLoadMakers, values.category, values.scale, values.budget_range, makersReload]);
 
   const toggleMaker = (id) =>
     setMakerIds((chosen) => (chosen.includes(id) ? chosen.filter((x) => x !== id) : [...chosen, id]));
@@ -120,6 +121,7 @@ export default function NewRequestPage() {
       navigate(`/requests/${id}`, { state: { sentTo: makerIds.length } });
     } catch (error) {
       setErrors(error.fields ?? {});
+      if (error.fields?.makers) setMakersReload((n) => n + 1); // a maker is no longer available: refresh the list
       focusFirstError();
       setFormError(error.message); // e.g. "Please check the highlighted fields." or the daily limit
       setSending(false);
@@ -206,10 +208,12 @@ export default function NewRequestPage() {
           <legend className="field-label">Makers</legend>
           <p className="field-hint" id="makers-hint">
             {canLoadMakers
-              ? `Makers that offer ${CATEGORY_LABELS[values.category]} at ${scaleLabel(values.scale)}. ${chosenCount} of ${MAX_MAKERS} chosen.`
+              ? `Makers that offer ${CATEGORY_LABELS[values.category]} at ${scaleLabel(values.scale)}${values.budget_range ? ` for ${BUDGET_LABELS[values.budget_range]}` : ''}. ${chosenCount} of ${MAX_MAKERS} chosen.`
               : 'Choose the type of model and the scale first to see matching makers.'}
           </p>
-          {makers.state === 'loading' && <p className="field-hint" role="status">Finding matching makers…</p>}
+          {makers.state === 'loading' && (
+            <Loading label="Finding matching makers…"><MakerChoicesShape rows={makers.list.length || 2} /></Loading>
+          )}
           {makers.state === 'error' && (
             <Notice kind="error">
               {makers.error.message}{' '}
@@ -217,10 +221,11 @@ export default function NewRequestPage() {
             </Notice>
           )}
           {makers.state === 'ready' && makers.list.length === 0 && (
-            <Notice>No makers offer {CATEGORY_LABELS[values.category]} at {scaleLabel(values.scale)} yet. Try another scale or type of model.</Notice>
+            // Also true when a Free maker is hidden because it reached its monthly limit (rule 7)
+            <Notice>No makers are available for {CATEGORY_LABELS[values.category]} at {scaleLabel(values.scale)}{values.budget_range ? ' in this budget' : ''} right now. Try another scale, budget or type of model.</Notice>
           )}
           {makers.state === 'ready' && makers.list.length > 0 && (
-            <ul className="maker-choices">
+            <ul className="maker-choices appear">
               {makers.list.map((maker) => {
                 const checked = makerIds.includes(maker.id);
                 return (
@@ -228,9 +233,12 @@ export default function NewRequestPage() {
                     <label className={`maker-choice${checked ? ' is-checked' : ''}`}>
                       <input type="checkbox" checked={checked} disabled={!checked && chosenCount >= MAX_MAKERS} onChange={() => toggleMaker(maker.id)} />
                       <span>
-                        <span className="maker-name">{maker.name}</span>
+                        <span className="maker-name">
+                          {maker.name} {maker.verified && <span className="badge badge-strong">Verified</span>}
+                        </span>
                         <span className="list-meta">
-                          {maker.city} · {scaleLabel(maker.scaleFrom)}–{scaleLabel(maker.scaleTo)}
+                          {maker.city}
+                          {scaleRange(maker) ? ` · ${scaleRange(maker)}` : ''}
                           {maker.leadTimeDays ? ` · usually ${maker.leadTimeDays} days` : ''}
                           {maker.offersExpress ? ' · express' : ''}
                         </span>

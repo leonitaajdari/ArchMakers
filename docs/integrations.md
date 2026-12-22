@@ -127,7 +127,7 @@ Each visitor's browser contacts Google, so Google sees their IP address. **Decid
 
 ## Audit: does a flow need another service?
 
-Flows 2 and 3 are built on the branch `flows-2-3`, which is not merged yet. The audit read that code too.
+All three flows are built. The audit read the code of each.
 
 | Flow | Result | How the steps are covered |
 |---|---|---|

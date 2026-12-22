@@ -32,18 +32,36 @@ test('signed out: every other protected endpoint returns 401 too', async () => {
     ['GET', '/api/maker/requests/1'],
     ['POST', '/api/maker/requests/1/quote'],
     ['POST', '/api/archie/check'],
+    ['GET', '/api/claims/mine'],
+    ['POST', '/api/claims'],
+    ['GET', '/api/admin/claims'],
+    ['POST', '/api/admin/claims/1/approve'],
+    ['POST', '/api/admin/claims/1/reject'],
+    ['GET', '/api/maker/listing'],
+    ['PUT', '/api/maker/listing'],
+    ['POST', '/api/maker/listing/photos'],
+    ['DELETE', '/api/maker/listing/photos/1'],
+    ['POST', '/api/maker/requests/1/decline'],
+    ['GET', '/api/maker/plan'],
+    ['GET', '/api/maker/stats'],
+    ['POST', '/api/maker/subscription'],
+    ['POST', '/api/maker/subscription/cancel'],
+    ['GET', '/api/admin/makers'],
+    ['PUT', '/api/admin/makers/1/verified'],
     ['GET', '/api/an-endpoint-nobody-made-yet'], // closed by default, even when it doesn't exist
   ];
   for (const [method, url] of calls) {
-    const response = method === 'GET' ? await anonymous.get(url) : await anonymous.post(url, {});
+    const response = await anonymous[method.toLowerCase()](url, method === 'GET' ? undefined : {});
     assert.equal(response.status, 401, `${method} ${url}`);
     assert.deepEqual(response.body, SIGNED_OUT, `${method} ${url}`);
   }
 });
 
-test('open endpoints stay open: /health, register and login answer without a session', async () => {
+test('open endpoints stay open: /health, register, register-maker, login and a company page answer without a session', async () => {
   const anonymous = t.client();
   assert.equal((await anonymous.get('/health')).status, 200);
   assert.equal((await anonymous.post('/api/auth/login', { email: 'nobody@archmakers.test', password: 'wrong-password' })).status, 401);
   assert.equal((await anonymous.post('/api/auth/register', {})).status, 400); // reached the route: field errors, not 401
+  assert.equal((await anonymous.post('/api/auth/register-maker', {})).status, 400);
+  assert.equal((await anonymous.get('/api/makers/no-such-company')).status, 404);
 });

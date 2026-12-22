@@ -64,6 +64,8 @@ function createClient(baseUrl) {
   return {
     get: (url) => call('GET', url),
     post: (url, body) => call('POST', url, body),
+    put: (url, body) => call('PUT', url, body),
+    delete: (url) => call('DELETE', url),
     // Signs up a new architect and keeps the session
     signUp: (overrides = {}) =>
       call('POST', '/api/auth/register', {

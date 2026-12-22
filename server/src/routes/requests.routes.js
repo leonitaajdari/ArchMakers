@@ -51,11 +51,18 @@ router.post('/', limitRequestsPerDay, receiveFile, (req, res) => {
   const { value, fields } = validateNewRequest(req.body, req.file, todayInBerlin());
   const problems = fields ?? {};
 
-  // Rule 5: every chosen maker must be claimed and match category + scale.
+  // Rule 5: every chosen maker must be claimed and match category, scale and minimum order.
   if (!problems.makers && !problems.category && !problems.scale) {
     const matching = new Set(findMatchingMakers({ category: value.category, scale: value.scale }).map((m) => m.id));
     if (!value.makerIds.every((id) => matching.has(id))) {
       problems.makers = `One of the chosen makers doesn't offer this type of model at 1:${value.scale}. Choose from the list.`;
+    } else if (!problems.budget_range) {
+      const inBudget = new Set(
+        findMatchingMakers({ category: value.category, scale: value.scale, budget: value.budget_range }).map((m) => m.id),
+      );
+      if (!value.makerIds.every((id) => inBudget.has(id))) {
+        problems.makers = "One of the chosen makers doesn't take this budget. Choose from the list.";
+      }
     }
   }
 
@@ -64,14 +71,20 @@ router.post('/', limitRequestsPerDay, receiveFile, (req, res) => {
     return fail(res, 400, 'invalid_request', 'Please check the highlighted fields.', problems);
   }
 
-  let id;
+  let created;
   try {
-    id = createRequest(req.user.id, value, req.file); // architect_id always from the session
+    created = createRequest(req.user.id, value, req.file); // architect_id always from the session
   } catch (error) {
     removeStoredFile(req.file.filename);
     throw error;
   }
-  res.status(201).json({ id });
+  if (created.fullMakerName) {
+    removeStoredFile(req.file.filename);
+    return fail(res, 400, 'invalid_request', 'Please check the highlighted fields.', {
+      makers: `${created.fullMakerName} isn't available right now. Choose another maker.`, // rule 7
+    });
+  }
+  res.status(201).json({ id: created.id });
 });
 
 // POST /api/requests/draft — "Draft with AI" (rule 19). Suggests a text for the

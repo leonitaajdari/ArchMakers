@@ -6,9 +6,9 @@ import { api } from '../../api/client.js';
 import { useApiData } from '../../hooks/useApiData.js';
 import Field from '../../components/ui/Field.jsx';
 import RequestSummary from '../../components/quotes/RequestSummary.jsx';
-import { ErrorState, LoadingState, Notice } from '../../components/ui/States.jsx';
-import { CATEGORY_LABELS, formatDate, formatEuro, inDays, scaleLabel, todayInBerlin } from '../../utils/format.js';
-import { OUTCOME_LABELS } from './MakerInboxPage.jsx';
+import { ErrorState, Notice } from '../../components/ui/States.jsx';
+import { RequestPageSkeleton } from '../../components/ui/Skeleton.jsx';
+import { CATEGORY_LABELS, DECLINE_LABELS, formatDate, formatEuro, inDays, OUTCOME_LABELS, replyByText, scaleLabel, todayInBerlin } from '../../utils/format.js';
 
 const MAX_TEXT = 500;
 
@@ -72,9 +72,53 @@ function QuoteForm({ request, onSent }) {
   );
 }
 
+// Saying no (docs/flow-2.md, step 6). A maker answers once, and the architect sees the reason.
+function DeclineForm({ request, onSent }) {
+  const [reason, setReason] = useState('');
+  const [error, setError] = useState(null);
+  const [sending, setSending] = useState(false);
+
+  async function submit(event) {
+    event.preventDefault();
+    if (!reason) return setError('Choose a reason.');
+    setError(null);
+    setSending(true);
+    try {
+      const { request: updated } = await api(`/api/maker/requests/${request.id}/decline`, { method: 'POST', json: { reason } });
+      onSent(updated);
+    } catch (err) {
+      setSending(false);
+      if (err.status === 409) onSent(null, err.message); // closed or already answered: reload the real state
+      else setError(err.fields?.reason ?? err.message);
+    }
+  }
+
+  return (
+    <form className="form card" onSubmit={submit} noValidate>
+      <h2 className="card-title">Decline this request</h2>
+      <fieldset className={`field${error ? ' field-has-error' : ''}`} aria-describedby={error ? 'decline-error' : undefined}>
+        <legend className="field-label">Reason</legend>
+        <p className="field-hint">The architect sees it. You can't send a quote after declining.</p>
+        <div className="choice-row">
+          {Object.entries(DECLINE_LABELS).map(([value, label]) => (
+            <label key={value} className="choice">
+              <input type="radio" name="reason" value={value} checked={reason === value} onChange={() => setReason(value)} />
+              {label}
+            </label>
+          ))}
+        </div>
+        {error && <p className="field-error" id="decline-error" role="alert">{error}</p>}
+      </fieldset>
+      <button className="button button-secondary" type="submit" disabled={sending}>
+        {sending ? 'Declining…' : 'Decline request'}
+      </button>
+    </form>
+  );
+}
+
 export default function MakerRequestPage() {
   const { id } = useParams();
-  const { loading, error, data, reload } = useApiData(`/api/maker/requests/${id}`);
+  const { error, data, reload } = useApiData(`/api/maker/requests/${id}`);
   const [request, setRequest] = useState(null);
   const [notice, setNotice] = useState(null);
 
@@ -82,7 +126,6 @@ export default function MakerRequestPage() {
     if (data) setRequest(data.request);
   }, [data]);
 
-  if (loading && !request) return <LoadingState label="Loading the request…" />;
   if (error && !request) {
     return (
       <section className="page container page-narrow">
@@ -93,7 +136,7 @@ export default function MakerRequestPage() {
       </section>
     );
   }
-  if (!request) return null;
+  if (!request) return <RequestPageSkeleton />;
 
   const onSent = (updated, message) => {
     if (updated) setRequest(updated);
@@ -104,7 +147,7 @@ export default function MakerRequestPage() {
   };
 
   return (
-    <section className="page container">
+    <section className="page container appear">
       <p className="breadcrumb">
         <Link to="/maker/requests">Inbox</Link> / Request #{request.id}
       </p>
@@ -114,11 +157,23 @@ export default function MakerRequestPage() {
         </h1>
         <span className={`badge${request.outcome === 'accepted' ? ' badge-strong' : ''}`}>{OUTCOME_LABELS[request.outcome]}</span>
       </div>
-      <p className="page-intro">From {request.architectName}</p>
+      <p className="page-intro">
+        From {request.architectName}
+        {request.outcome === 'new' && ` · ${replyByText(request)}`}
+      </p>
 
       {notice && <Notice kind="error">{notice}</Notice>}
 
-      {request.outcome === 'new' && request.status === 'open' && <QuoteForm request={request} onSent={onSent} />}
+      {request.outcome === 'new' && request.status === 'open' && (
+        <>
+          <QuoteForm request={request} onSent={onSent} />
+          <DeclineForm request={request} onSent={onSent} />
+        </>
+      )}
+
+      {request.myDecline && (
+        <Notice>You declined this request. Reason: {DECLINE_LABELS[request.myDecline.reason]}.</Notice>
+      )}
 
       {request.myQuote && (
         <div className={`card${request.outcome === 'accepted' ? ' card-accent' : ''}`}>
@@ -137,7 +192,7 @@ export default function MakerRequestPage() {
         </div>
       )}
 
-      {!request.myQuote && request.status !== 'open' && (
+      {!request.myQuote && !request.myDecline && request.status !== 'open' && (
         <Notice>This request is closed: the architect accepted another quote.</Notice>
       )}
 

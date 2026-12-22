@@ -4,7 +4,7 @@
 
 This flow is Flow C (steps 1–6) from [`rules-and-flows.md`](rules-and-flows.md), "Maker upgrades to Pro (and cancels)". It is how ArchMakers earns money. Architects never pay (rule 1), and money between architects and makers stays outside the site (rule 11).
 
-**Status:** planned. Endpoints are marked **exists** or **proposed**. Nothing marked proposed is built yet.
+**Status:** built and tested. "New" in the API table marks endpoints added with this flow.
 
 | | |
 |---|---|
@@ -40,13 +40,13 @@ This flow is Flow C (steps 1–6) from [`rules-and-flows.md`](rules-and-flows.md
 
 | # | Flow C | Actor | Screen | Endpoint | Rules | Saved result |
 |---|:-:|---|---|---|---|---|
-| 1 | 1 | Maker | My plan `/maker/plan` | `GET /api/maker/plan` (proposed) | 7 | Trial row, saved in Flow 2 step 3 |
-| 2 | 2 | Maker | Stats and offer on the same page | `GET /api/maker/stats` (proposed) | Stats are Pro only | `maker_page_views` counts |
+| 1 | 1 | Maker | My plan `/maker/plan` | `GET /api/maker/plan` | 7 | Trial row, saved in Flow 2 step 3 |
+| 2 | 2 | Maker | Stats and offer on the same page | `GET /api/maker/stats` | Stats are Pro only | `maker_page_views` counts |
 | 3 | 3 | Maker | Choose monthly or yearly, same page | none: front end only | — | — |
-| 4a | 4 | Maker | Payment, same page | `POST /api/maker/subscription` (proposed) | 12 | `subscriptions` row `active` |
-| 4b | 4 | Admin | Verified `/admin/makers` | `GET /api/admin/makers`, `PUT /api/admin/makers/:id/verified` (proposed) | 8 | `makers.is_verified` |
-| 5 | 5 | Maker | **Cancel Pro**, same page | `POST /api/maker/subscription/cancel` (proposed) | 12 | `cancel_at_period_end = 1` |
-| 6 | 6 | Maker | Payment problem on the same page | `POST /api/maker/subscription` (proposed) | 12 | `past_due`, then a new period or Free |
+| 4a | 4 | Maker | Payment, same page | `POST /api/maker/subscription` | 12 | `subscriptions` row `active` |
+| 4b | 4 | Admin | Verified `/admin/makers` | `GET /api/admin/makers`, `PUT /api/admin/makers/:id/verified` | 8 | `makers.is_verified` |
+| 5 | 5 | Maker | **Cancel Pro**, same page | `POST /api/maker/subscription/cancel` | 12 | `cancel_at_period_end = 1` |
+| 6 | 6 | Maker | Payment problem on the same page | `POST /api/maker/subscription` | 12 | `past_due`, then a new period or Free |
 
 Every step gives 401 when signed out (the page redirects to sign-in and comes back) and 403 for the wrong role ("Access denied" page). A maker without a claimed listing gets the existing 403 `no_listing` and is sent to `/maker/claim`. The steps below list only what is specific to them.
 
@@ -54,7 +54,7 @@ Every step gives 401 when signed out (the page redirects to sign-in and comes ba
 
 - **Who and whose data:** the maker, their own listing's plan.
 - **Screen:** `/maker/plan`, from the new header link **My plan**: "Pro, free until Fri, 12 Mar 2027", and what Free and Pro include.
-- **Endpoint:** `GET /api/maker/plan`, **proposed**. The trial itself is created when the claim is approved (Flow 2 step 3), once per listing.
+- **Endpoint:** `GET /api/maker/plan`. The trial itself is created when the claim is approved (Flow 2 step 3), once per listing.
 - **Input:** none.
 - **Response:** `{ plan }`: `pro` or `free`; trial, monthly or yearly; end date; cancelled or not; next period; payment problem and its last day; prices for this listing's country; requests received and missed this month; Verified criteria.
 - **Saved:** nothing.
@@ -65,7 +65,7 @@ Every step gives 401 when signed out (the page redirects to sign-in and comes ba
 
 - **Who and whose data:** the maker, numbers of their own listing. No names of architects or other makers.
 - **Screen:** `/maker/plan`: "You received 14 requests and 230 page views." In the last 14 days of the trial the offer **Keep Pro** moves to the top and a line in the inbox links to it. A Free maker sees "You missed 4 requests. Upgrade to Pro." instead of stats.
-- **Endpoint:** `GET /api/maker/stats`, **proposed**, Pro only.
+- **Endpoint:** `GET /api/maker/stats`, Pro only.
 - **Input:** none.
 - **Response:** `{ stats }`: requests and page views this month, and since the trial started while it runs.
 - **Saved:** opening `/makers/:slug` adds 1 to that listing's count for the day. Views by the owner and the admin don't count. Only the number is stored, nothing about the visitor. **This needs migration 003** (section 6).
@@ -92,7 +92,7 @@ Every step gives 401 when signed out (the page redirects to sign-in and comes ba
 
 - **Who and whose data:** the maker, their own listing's subscription.
 - **Screen:** the summary with **Pay and keep Pro**. In development a box says "Test payment. No money moves." with the choice *succeeds* or *fails*. There are no card fields: a real provider will use its own page.
-- **Endpoint:** `POST /api/maker/subscription`, **proposed**.
+- **Endpoint:** `POST /api/maker/subscription`.
 - **Input:** `{ billing_period }`: `monthly` or `yearly`. In development also `test_outcome`. A price, date or maker id in the body is ignored.
 - **Response:** 201 `{ plan }`.
 - **Saved:** a new `subscriptions` row, `active`, with the price in cents. It starts today if the maker is on Free, otherwise when the current period ends.
@@ -103,7 +103,7 @@ Every step gives 401 when signed out (the page redirects to sign-in and comes ba
 
 - **Who and whose data:** the admin, claimed listings and their criteria.
 - **Screen:** `/admin/makers`, from the new header link **Makers**. Each listing shows its photos and the four criteria: claimed, Pro, at least 5 photos, response rate of at least 80%. The admin looks at whether the photos show real architecture work, then grants or removes approval.
-- **Endpoints:** `GET /api/admin/makers` and `PUT /api/admin/makers/:id/verified`, both **proposed**.
+- **Endpoints:** `GET /api/admin/makers` and `PUT /api/admin/makers/:id/verified`.
 - **Input:** `{ verified }`: `true` or `false`.
 - **Response:** 200 `{ makers }` or 200 `{ maker }`.
 - **Saved:** `makers.is_verified`, which means "the admin approved".
@@ -114,7 +114,7 @@ Every step gives 401 when signed out (the page redirects to sign-in and comes ba
 
 - **Who and whose data:** the maker, their own subscription.
 - **Screen:** **Cancel Pro** on `/maker/plan`, which is the account settings page for the plan. One click, without a confirm dialog, as Flow C says.
-- **Endpoint:** `POST /api/maker/subscription/cancel`, **proposed**. **Input:** none.
+- **Endpoint:** `POST /api/maker/subscription/cancel`. **Input:** none.
 - **Response:** 200 `{ plan }`.
 - **Saved:** `cancel_at_period_end = 1` on the paid row. `status` stays `active` and the dates don't change.
 - **Back end enforces:** only a paid plan that isn't cancelled yet. No refund for a partly used period (rule 12).
@@ -124,7 +124,7 @@ Every step gives 401 when signed out (the page redirects to sign-in and comes ba
 
 - **Who and whose data:** the maker, their own subscription. The failure itself is reported by the payment provider, not by a user.
 - **Screen:** `/maker/plan` and a line in the inbox: "Your payment on 12 April failed. Pay by 19 April to keep Pro." with **Pay now**.
-- **Endpoint:** `POST /api/maker/subscription`, **proposed**, the same as step 4a.
+- **Endpoint:** `POST /api/maker/subscription`, the same as step 4a.
 - **Saved when it fails:** the row becomes `past_due` and gets `payment_failed_at`. **When the maker pays in time:** a new `active` row starts where the old period ended, and the old row becomes `expired`. The 7 days are part of the new period, not extra.
 - **Back end enforces:** Pro stays for exactly 7 days after `payment_failed_at`, then the listing is Free. Paying later starts a new period that day.
 - **Success:** the warning disappears. **Failures:** the payment fails again → 402, and the last day doesn't move.
@@ -171,16 +171,16 @@ Requests a maker already received stay in the inbox and can be answered after a 
 
 | Method | Path | Status | Role | Ownership or visibility check | Success | Errors |
 |---|---|---|---|---|---|---|
-| GET | `/api/maker/plan` | proposed | maker | my listing | 200 plan | 401, 403 |
-| GET | `/api/maker/stats` | proposed | maker | my listing, on Pro | 200 stats | 401, 403 |
-| POST | `/api/maker/subscription` | proposed | maker | my listing; no paid plan running | 201 plan | 400, 401, 402, 403, 409, 503 |
-| POST | `/api/maker/subscription/cancel` | proposed | maker | my listing; paid plan not cancelled | 200 plan | 401, 403, 409 |
-| GET | `/api/admin/makers` | proposed | admin | claimed listings | 200 list with criteria | 401, 403 |
-| PUT | `/api/admin/makers/:id/verified` | proposed | admin | claimed listing; criteria hold when granting | 200 maker | 400, 401, 403, 404, 409 |
-| GET | `/api/makers?category=&scale=&budget=` | exists, change proposed | architect | Pro first; Free makers at their limit left out; adds `verified` | 200 list | 400, 401, 403 |
-| POST | `/api/requests` | exists, change proposed | architect | also checks the Free limit | 201 `{ id }` | 400, 401, 403, 429 |
-| GET | `/api/makers/:slug` | proposed in Flow 2, change proposed | anyone | counts the view; adds `verified`; 3 photos on Free | 200 maker | 404 |
-| POST | `/api/maker/listing/photos` | proposed in Flow 2, no change | maker | Free limit already checked there | 201 photo | 400, 401, 403, 409 |
+| GET | `/api/maker/plan` | new | maker | my listing | 200 plan | 401, 403 |
+| GET | `/api/maker/stats` | new | maker | my listing, on Pro | 200 stats | 401, 403 |
+| POST | `/api/maker/subscription` | new | maker | my listing; no paid plan running | 201 plan | 400, 401, 402, 403, 409, 503 |
+| POST | `/api/maker/subscription/cancel` | new | maker | my listing; paid plan not cancelled | 200 plan | 401, 403, 409 |
+| GET | `/api/admin/makers` | new | admin | claimed listings | 200 list with criteria | 401, 403 |
+| PUT | `/api/admin/makers/:id/verified` | new | admin | claimed listing; criteria hold when granting | 200 maker | 400, 401, 403, 404, 409 |
+| GET | `/api/makers?category=&scale=&budget=` | exists, changed | architect | Pro first; Free makers at their limit left out; adds `verified` | 200 list | 400, 401, 403 |
+| POST | `/api/requests` | exists, changed | architect | also checks the Free limit | 201 `{ id }` | 400, 401, 403, 429 |
+| GET | `/api/makers/:slug` | from Flow 2, changed | anyone | counts the view; adds `verified`; 3 photos on Free | 200 maker | 404 |
+| POST | `/api/maker/listing/photos` | from Flow 2 | maker | Free limit already checked there | 201 photo | 400, 401, 403, 409 |
 
 **Data model:** `subscriptions` and `makers.is_verified` exist since migration 001 and are enough for plans, cancelling, failed payments and the badge. Page views have no place yet, and `data-model.md` says they are added when this feature is built:
 
@@ -216,7 +216,7 @@ Header links: maker → Inbox, My listing, My plan; admin → Claims, Makers. Ar
 
 ## 8. Automated tests
 
-To be written with the build, in the style of `acceptQuote.test.js`.
+In the style of `acceptQuote.test.js`.
 
 | File | What it proves |
 |---|---|
@@ -234,7 +234,7 @@ Choosing and connecting a payment provider, invoices and VAT, refunds (rule 12),
 
 ## 10. Try it
 
-For after the build. Test logins are in [`flow-1.md`](flow-1.md), section 10. All use `archmakers-dev`. `npm run plan:simulate` is the development command from step 6; it refuses to run in production.
+Test logins are in [`flow-1.md`](flow-1.md), section 10. All use `archmakers-dev`. `npm run plan:simulate` is the development command from step 6; it refuses to run in production.
 
 1. Sign in as `druckwerk@archmakers.test` and open **My plan**: Pro, free until the trial's end date.
 2. Simulate "trial ending": the stats and the offer are at the top.
