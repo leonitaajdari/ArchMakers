@@ -113,7 +113,7 @@ Every signed-in step gives 401 when signed out (the page redirects to sign-in an
 - **Input:** none. **Response:** as in Flow 1. **Saved:** nothing.
 - **Back end enforces:** rule 10, as today. **Rule 5 becomes complete:** the minimum order value counts as well as category and scale. A maker matches when the top of the budget range is at least their minimum order ("Over €500" has no top). This is checked where the architect chooses makers: `GET /api/makers` gets an optional `budget`, and `POST /api/requests` checks again.
 - **Success:** the inbox list. **Failures:** empty inbox and error with **Try again** (both exist); an architect who picked a maker outside the budget gets 400 under **Makers**.
-- **Dependency:** Flow B also promises an email. That needs the mail provider. Until then, the request appears only in the inbox.
+- **Dependency:** Flow B also promises an email. It isn't built yet ([`integrations.md`](integrations.md)), so the request appears only in the inbox.
 
 ### Step 6: Reply or decline
 
@@ -247,7 +247,7 @@ In the style of `acceptQuote.test.js` (real app, temporary database).
 
 Emails (new request, claim decided), proof by domain email or phone code, editing the name, city, website or description, adding or hiding listings, removal requests (rule 9), searching the directory, the Free limit of 3 requests per month and everything about Pro ([`flow-3.md`](flow-3.md)), complaints, and the 60-day file deletion.
 
-**Dependencies:** steps 5–6 need Flow 1. The email in step 5 and domain-email proof in step 3 need a mail provider. Phone codes need a phone service.
+**Dependencies:** steps 5–6 need Flow 1. The email in step 5 and domain-email proof in step 3 can use Resend ([`integrations.md`](integrations.md)) but aren't built. Phone codes need a phone service.
 
 ## 10. Try it
 
@@ -269,3 +269,12 @@ Test logins are in [`flow-1.md`](flow-1.md), section 10. All use `archmakers-dev
 - As Hamburg Nord, decline a request sent only to other makers: 404.
 - Decline a request, then send a quote for it: 409.
 - Upload a text file renamed to `.jpg`: a message under the field.
+
+## 11. Verified
+
+On 22 December 2026, from a fresh clone with no `.env` file (settings came from the terminal), using the front end's production build and a new database:
+
+- Steps 1–7 in the browser, with a reload after each saving step: claim, approval, listing, photo, quote, decline and response rate were still there.
+- Refusals: signed out 401, a waiting maker on the inbox 403, an architect or maker on the admin claims 403, a request sent to other makers 404, a quote after declining 409.
+- With a minimum order of €200 the new maker is missing from the list at "Under €100" and shown at "€250–500".
+- At 375, 768 and 1440 px no flow screen scrolls sideways and no control is covered.

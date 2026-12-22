@@ -128,7 +128,7 @@ Every step gives 401 when signed out (the page redirects to sign-in and comes ba
 - **Saved when it fails:** the row becomes `past_due` and gets `payment_failed_at`. **When the maker pays in time:** a new `active` row starts where the old period ended, and the old row becomes `expired`. The 7 days are part of the new period, not extra.
 - **Back end enforces:** Pro stays for exactly 7 days after `payment_failed_at`, then the listing is Free. Paying later starts a new period that day.
 - **Success:** the warning disappears. **Failures:** the payment fails again → 402, and the last day doesn't move.
-- **Dependency:** Flow C also promises an email, which needs the mail provider. Automatic renewal needs the payment provider. Until then a development command simulates a renewal, a failed payment and the end of a period.
+- **Dependency:** Flow C also promises an email, which isn't built yet ([`integrations.md`](integrations.md)). Automatic renewal needs the payment provider. Until then a development command simulates a renewal, a failed payment and the end of a period.
 
 ## 4. Fields
 
@@ -230,7 +230,7 @@ In the style of `acceptQuote.test.js`.
 
 Choosing and connecting a payment provider, invoices and VAT, refunds (rule 12), changing between monthly and yearly in the middle of a period, emails, stats for the admin, complaints and rule 13, and the admin editing a listing's plan.
 
-**Dependencies:** Flow 2 (claim, trial, photos, company page, response rate). The payment provider for real payments and renewals. The mail provider for the email in step 6.
+**Dependencies:** Flow 2 (claim, trial, photos, company page, response rate). The payment provider for real payments and renewals. The email in step 6 can use Resend but isn't built.
 
 ## 10. Try it
 
@@ -253,3 +253,12 @@ Test logins are in [`flow-1.md`](flow-1.md), section 10. All use `archmakers-dev
 - As a Free maker, open `/api/maker/stats`: 403.
 - Cancel during the trial, or twice: 409.
 - As a maker, call the Verified endpoint for your own listing: 403.
+
+## 11. Verified
+
+On 22 December 2026, in the same run as [`flow-2.md`](flow-2.md), section 11, with `plan:simulate` for the dates:
+
+- Steps 1–6 in the browser: trial, stats and offer, yearly plan, refused and successful test payment, Verified, cancel, failed payment paid in time, and the fall back to Free after 7 days. Paying and cancelling were checked again after a reload.
+- Refusals: plan signed out 401, as architect or admin 403, stats on Free 403, cancel during the trial and twice 409.
+- The Verified badge appeared after the admin's approval and disappeared when the fifth photo was deleted.
+- On Free, the listing was gone from the architect's list after 3 requests, and the plan page said "You missed 1 request".

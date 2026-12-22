@@ -5,6 +5,7 @@ The outside services ArchMakers uses. The back end calls Resend and Claude, the 
 | Service | For | Used by | Without it |
 |---|---|---|---|
 | [Resend](#mail) | Email | Flow 1, step 5 | The quote is still accepted, no email arrives |
+| [Claude API](#ai-drafting) | Draft with AI | Flow 1, step 2: `/requests/new` | The form says drafting is unavailable and works as normal |
 | [Claude API](#ai-archie) | Archie | API only: no screen calls it yet | The request form works as normal |
 | [Google Fonts](#google-fonts) | Inter and Space Grotesk | Every page | The browser shows its own fonts |
 

@@ -507,11 +507,34 @@ button.button {
   color: var(--danger-text);
 }
 
+/* For a wait inside a control, e.g. "Draft with AI". Loading content uses Skeleton.jsx. */
+.state-spinner {
+  width: 28px;
+  height: 28px;
+  border: 3px solid var(--line);
+  border-top-color: var(--brand-text);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .state-spinner {
+    animation: none;
+  }
+}
+
 /* ---- Short animations: loaded content fades in, a dialog rises a little ----
    Only opacity and transform, so nothing else on the page moves. Off for
    people who ask for less motion. */
 @media (prefers-reduced-motion: no-preference) {
-  .appear {
+  .appear,
+  .draft-panel {
     animation: appear 0.18s ease-out;
   }
 

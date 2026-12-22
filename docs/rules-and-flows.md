@@ -80,7 +80,7 @@ ArchMakers is a directory of 3D printing, laser-cutting and model-making compani
 4. They pay through the payment provider. Pro is active immediately: top position in its category, unlimited photos and requests, stats, and the Verified badge once its criteria are met.
 5. **Cancel:** in account settings, one click on "Cancel Pro". Pro stays active until the end of the paid period, then the listing becomes Free. It isn't deleted.
 6. If a payment fails, the maker gets an email and **7 days** to fix it before falling back to Free.
-   - **For now:** no payment provider or mail provider is chosen. In development a test payment takes the provider's place, and the warning appears on the site instead of by email. In production nobody can buy Pro yet. See [`flow-3.md`](flow-3.md).
+   - **For now:** no payment provider is chosen, and this email isn't built yet. In development a test payment takes the provider's place, and the warning appears on the site instead of by email. In production nobody can buy Pro yet. See [`flow-3.md`](flow-3.md).
 
 ---
 

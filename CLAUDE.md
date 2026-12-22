@@ -30,7 +30,7 @@ ArchMakers/
 │   └── src/
 │       ├── App.jsx         # routes and who may open them (RequireRole)
 │       ├── pages/          # HomePage, SignIn, SignUp, AccessDenied, NotFound, MakerPage, ClaimPage; architect/, maker/ and admin/ flow screens
-│       ├── components/     # layout/, landing/, ui/ (Field, States, ConfirmDialog), auth/ (RequireRole, RequireListing), quotes/, makers/, plans/
+│       ├── components/     # layout/, landing/, ui/ (Field, States, ConfirmDialog, Skeleton: loading shapes, lazyPage: pages downloaded when opened), auth/ (RequireRole, RequireListing), quotes/, makers/, plans/
 │       ├── api/            # client.js: the only place that calls the API (fetch + error shape)
 │       ├── context/        # AuthContext.jsx: who is signed in
 │       ├── hooks/, utils/  # useApiData (loading/error/data), labels and date/price formats
