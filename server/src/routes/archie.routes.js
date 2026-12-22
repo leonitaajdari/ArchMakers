@@ -39,7 +39,8 @@ router.post('/', async (req, res) => {
     console.error('Archie request failed:', err.status ?? '', err.name, '-', reason);
     return res.status(502).json({ error: 'archie_failed', message: UNAVAILABLE });
   }
-  if (!reply) return res.status(502).json({ error: 'archie_failed', message: UNAVAILABLE });
+  // Declined, cut off, or an answer without a message: nothing usable to show
+  if (typeof reply?.message !== 'string') return res.status(502).json({ error: 'archie_failed', message: UNAVAILABLE });
 
   // Never trust the model's own check: apply rules 2 and 3 again on the server.
   const checked = checkQuoteRequest({ fields: reply.fields, fileUploaded: value.fileUploaded, today });

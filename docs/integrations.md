@@ -149,3 +149,55 @@ Flows 2 and 3 are built on the branch `flows-2-3`, which is not merged yet. The 
 1. **Payment provider for Pro.** `rules-and-flows.md` (Flow C, step 4) says makers pay through a provider. `flow-3.md` leaves it out. **Decided on 22 December 2026: the test payment stays for now**, so nobody can buy Pro in production yet. The provider we choose later must work for a business based in North Macedonia ([`business.md`](business.md)).
 2. **Where files and the database live.** Both are on the server's own disk, so the host needs a disk that survives a restart and a new deployment, and backups. `business.md` names Netlify/Vercel, and `stack.md` names file storage such as Supabase Storage for later. Decide the host first: it decides whether file storage is needed.
 3. **Deleting files after 60 days** (rule 10) is not built. It needs a scheduled task on our server, not a service.
+
+## AI drafting
+
+| | |
+|---|---|
+| **What it does** | Turns rough notes into a clearer text for the makers and lists details a maker may still need, such as dimensions, units, quantity or material. It only suggests ([`rules-and-flows.md`](rules-and-flows.md), rule 19) |
+| **Where** | `/requests/new`, **Draft with AI** under "Notes for the makers". Signed-in architects only |
+| **Endpoint** | `POST /api/requests/draft`. Saves nothing. `POST /api/requests` still does all checks and the saving |
+| **Provider** | [Claude API](https://platform.claude.com/docs/en/build-with-claude/structured-outputs) by Anthropic, through `@anthropic-ai/sdk`, with a fixed JSON format (`output_config.format`) |
+| **Model** | `claude-opus-5-5`, the same as Archie. ID and JSON format checked in Anthropic's docs on 22 December 2026. Anthropic lists it as a legacy model, retired not sooner than 22 September 2027 |
+| **Code** | `server/src/services/requestDraft/` (`draftPrompt.js`, `claudeDraft.js` the call, `requestDraftService.js` the time limit), `server/src/validators/requestDraft.js` (checks before and after), `client/src/components/quotes/DraftWithAi.jsx` |
+
+### Settings
+
+Set them in `server/.env`, then restart the server.
+
+| Variable | Meaning |
+|---|---|
+| `ANTHROPIC_API_KEY` | Claude key, shared with Archie. Empty = AI drafting is unavailable, the form works as normal |
+| `AI_DRAFT_MODEL` | Model ID. Empty = `claude-opus-5-5`. A model newer than 5.5 can return JSON that doesn't match the format; the server then shows the "unavailable" message |
+
+### What is sent to Claude
+
+- **Sent:** the notes, and the filled fields type of model, scale, deadline, delivery, material and colour, size.
+- **Never sent:** the 3D file or its name, budget, chosen makers, account id, name or email.
+- Email addresses, links and phone numbers typed into the notes, material or size are replaced with `[contact removed]` first. **Limit:** names and street addresses typed into the notes are not recognised and are sent.
+- Notes are limited to 500 characters. Invalid input gets 400 and never reaches Claude.
+
+### Checks on the answer
+
+The server refuses an answer with the wrong shape or length, or with a number, unit or price the architect didn't give. A number from the notes that the draft leaves out is added to "Details to confirm". The page shows everything as plain text. **Limit:** these checks compare numbers and units, not meaning, so the architect still has to read the draft.
+
+### Waiting and failures
+
+- **Waiting:** "Writing a draft… You can keep editing." A second click does nothing.
+- **Time limit:** 8 seconds, no automatic retry, and the call to Claude is cancelled. The browser itself stops after 12 seconds if our server doesn't answer.
+- **Any failure** (no key, timeout, provider error, rate limit, unusable answer): "AI drafting is unavailable right now. You can still edit and submit your request." with **Try again**. The form keeps its values.
+- **Form changed while waiting:** the draft appears with a warning that it may not match. It is never applied by itself.
+- The API log shows a short reason and Anthropic's request id, e.g. `AI draft unavailable: timeout`. It never shows the notes, the draft or the key.
+- There is no limit yet on how many drafts one architect can ask for. Each one is a paid call.
+
+### Try it
+
+1. Put `ANTHROPIC_API_KEY` in `server/.env`. Run `npm run migrate`, then `npm run dev`.
+2. Sign in as Lea ([`flow-1.md`](flow-1.md), section 10) and open **New request**.
+3. Choose 3D printing and scale 200. Write in the notes: `housing block for jury, 1:500, base 40 x 60 cm, walls min 1,5 mm, white`.
+4. Click **Draft with AI**. Expect a clearer text with the same measurements, and the scale conflict (1:200 or 1:500) under "Details to confirm". The notes don't change until you click **Use this draft**.
+5. **Without AI:** empty `ANTHROPIC_API_KEY`, restart, click **Draft with AI**: the "unavailable" message appears. Fill in the rest, upload an `.stl`, choose a maker and send. The request is saved with your own notes.
+
+### Automated tests
+
+`npm test` runs `server/src/routes/requestDraft.test.js` and `server/src/validators/requestDraft.test.js` with a fake provider: valid draft, 401 and 403, invalid input, timeout, provider errors, malformed and invented output. They also check that refused requests never call the provider and that a draft saves no request. Any call to a non-local address fails the file.

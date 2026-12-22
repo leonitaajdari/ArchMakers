@@ -48,6 +48,7 @@ You can also sign up: a new account is always an architect. How to walk through 
 | [`docs/stack.md`](docs/stack.md) | Weekend 2: tech stack (React + Vite, Express, SQLite) and why |
 | [`docs/data-model.md`](docs/data-model.md) | Weekend 2: tables, relationships, ER diagram, migrations |
 | [`docs/flow-1.md`](docs/flow-1.md) | Weekend 3: Flow 1 (request → quote → accept), who sees what, rules, API, test logins |
+| [`docs/integrations.md`](docs/integrations.md) | Weekend 4: the confirmation email (Resend) and "Draft with AI" (Claude), their settings and how to test them |
 | [`docs/flow-1-evidence.pdf`](docs/flow-1-evidence.pdf) | Weekend 3: proof of Flow 1, with a screenshot of every step, the refusals (signed out, wrong role, someone else's data, broken rule), the database check and the test run (31 pages) |
 | [`CLAUDE.md`](CLAUDE.md) | Project rules and commands for working with Claude |
 

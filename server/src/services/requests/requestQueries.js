@@ -91,6 +91,24 @@ export function getArchitectRequest(requestId, architectId) {
   return request;
 }
 
+// The accepted quote with the owner's account address, for the confirmation email.
+// Server-side only: never send this row to a browser.
+export function getAcceptedQuote(requestId) {
+  return db()
+    .prepare(
+      `SELECT r.id AS requestId, r.category, r.scale, r.accepted_at AS acceptedAt,
+              u.email AS architectEmail, u.name AS architectName,
+              q.price_cents AS priceCents, q.delivery_date AS deliveryDate,
+              m.name AS makerName, m.public_email AS makerEmail, m.website AS makerWebsite
+       FROM quote_requests r
+       JOIN users u ON u.id = r.architect_id
+       JOIN quote_request_recipients q ON q.quote_request_id = r.id AND q.accepted_at IS NOT NULL
+       JOIN makers m ON m.id = q.maker_id
+       WHERE r.id = ?`,
+    )
+    .get(requestId);
+}
+
 // ---- Maker side: only rows where this listing is a recipient ----
 
 // What the maker sees about the result, without anything about other makers

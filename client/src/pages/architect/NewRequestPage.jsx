@@ -4,6 +4,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { api } from '../../api/client.js';
+import DraftWithAi from '../../components/quotes/DraftWithAi.jsx';
 import Field from '../../components/ui/Field.jsx';
 import { Notice } from '../../components/ui/States.jsx';
 import { BUDGET_LABELS, CATEGORY_LABELS, DELIVERY_LABELS, scaleLabel, todayInBerlin } from '../../utils/format.js';
@@ -61,6 +62,13 @@ export default function NewRequestPage() {
   const [sending, setSending] = useState(false);
 
   const change = (name) => (event) => setValues({ ...values, [name]: event.target.value });
+
+  // "Draft with AI": only the notes change, and only after "Use this draft"
+  const applyDraft = (description) => setValues((current) => ({ ...current, notes: description }));
+  const showDraftErrors = (fields) => {
+    setErrors(fields);
+    if (Object.keys(fields).length) focusFirstError();
+  };
 
   // Matching makers depend on the type of model and the scale (rule 5)
   const canLoadMakers = values.category !== '' && validScale(values.scale);
@@ -189,9 +197,10 @@ export default function NewRequestPage() {
           </Field>
         </div>
 
-        <Field label="Notes for the makers" optional error={errors.notes}>
+        <Field label="Notes for the makers" optional hint="Rough notes are fine. You can turn them into a clearer draft below." error={errors.notes}>
           {(props) => <textarea {...props} rows={3} maxLength={MAX_TEXT} value={values.notes} onChange={change('notes')} />}
         </Field>
+        <DraftWithAi values={values} onApply={applyDraft} onFieldErrors={showDraftErrors} />
 
         <fieldset className={`field${errors.makers ? ' field-has-error' : ''}`} aria-describedby="makers-hint">
           <legend className="field-label">Makers</legend>

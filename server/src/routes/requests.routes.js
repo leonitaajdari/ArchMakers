@@ -5,6 +5,7 @@ import multer from 'multer';
 import { env } from '../config/env.js';
 import { todayInBerlin } from '../validators/quoteRequest.js';
 import { validateNewRequest } from '../validators/flowForms.js';
+import { validateDraftInput } from '../validators/requestDraft.js';
 import { removeStoredFile, uploadModelFile } from '../services/uploads.js';
 import {
   countRequestsToday,
@@ -14,6 +15,8 @@ import {
   listArchitectRequests,
 } from '../services/requests/requestQueries.js';
 import { acceptQuote } from '../services/requests/quoteActions.js';
+import { draftRequestNotes, DraftUnavailableError } from '../services/requestDraft/requestDraftService.js';
+import { notifyQuoteAccepted } from '../services/email/quoteAcceptedEmail.js';
 import { fail, notFound, parseId } from '../utils/fail.js';
 
 const router = Router();
@@ -71,6 +74,21 @@ router.post('/', limitRequestsPerDay, receiveFile, (req, res) => {
   res.status(201).json({ id });
 });
 
+// POST /api/requests/draft — "Draft with AI" (rule 19). Suggests a text for the
+// notes field of the unsaved form. Saves nothing and sends nothing to makers.
+router.post('/draft', async (req, res) => {
+  const { value, fields } = validateDraftInput(req.body);
+  if (fields) return fail(res, 400, 'invalid_request', 'Please check the highlighted fields.', fields);
+
+  try {
+    res.status(200).json({ draft: await draftRequestNotes(value) });
+  } catch (error) {
+    if (!(error instanceof DraftUnavailableError)) throw error;
+    console.error(`AI draft unavailable: ${error.message}`);
+    fail(res, 503, 'draft_unavailable', 'AI drafting is unavailable right now. You can still edit and submit your request.');
+  }
+});
+
 // GET /api/requests — my requests only.
 router.get('/', (req, res) => {
   res.status(200).json({ requests: listArchitectRequests(req.user.id) });
@@ -99,6 +117,10 @@ router.post('/:id/quotes/:makerId/accept', (req, res) => {
     return fail(res, 409, 'already_accepted', `You already accepted a quote${who} for this request.`);
   }
   res.status(200).json({ request: getArchitectRequest(requestId, req.user.id) });
+
+  // The acceptance is saved. Not awaited: the architect doesn't wait for the
+  // email provider, and notifyQuoteAccepted handles its own errors.
+  notifyQuoteAccepted(requestId);
 });
 
 export default router;

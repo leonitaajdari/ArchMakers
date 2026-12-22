@@ -44,7 +44,7 @@ ArchMakers/
         ├── config/         # env.js (settings), database.js (SQLite connection)
         ├── routes/         # health, auth, archie (*.routes.js)
         ├── middleware/     # auth.js: requireAuth (401), requireRole (403)
-        ├── services/       # archie/: prompts, schemas, Claude calls; auth/: Passport, Argon2, SQLite session store
+        ├── services/       # archie/: prompts, schemas, Claude calls; auth/: Passport, Argon2, SQLite session store; email/: confirmation email, sending rules, Resend; requestDraft/: "Draft with AI" prompt, Claude call, time limit
         ├── validators/     # quoteRequest.js (rules 2–3), requestCheck.js (rule 16), account.js, archieChat.js, archieCheck.js; *.test.js next to them (npm test)
         ├── testing/        # testServer.js: real app + temporary database for route tests
         └── db/             # migrate.js, seed.js (dev test users) + migrations/001…, 002…
@@ -66,11 +66,14 @@ Other commands:
 - `npm run build` builds the front end.
 - `npm run dev --prefix client` or `npm run dev --prefix server` runs one side only.
 - `npm run seed` adds the test users again (never in production). Logins: `docs/flow-1.md`, section 10.
-- `npm test` runs the server tests (24, including the two Flow 1 tests in `docs/flow-1.md` section 8).
+- `npm test` runs **all** automated tests (75, all in `server/`; what they prove: `docs/flow-1.md`, section 8). On a clean clone run `npm install` first (Node 22.9 or newer). Nothing else is needed: no `.env`, no keys, no `npm run migrate`, no running server. Every test file makes its own temporary database and upload folder and deletes them afterwards. Mail and AI are faked, so no test sends an email or calls Claude.
+- A new endpoint needs a test that it works and a test that it refuses (status, error code, and nothing changed in the database).
 
 No `.env` files are needed: the defaults are in `server/.env.example` and `client/.env.example`. Without `SESSION_SECRET` the server uses a public development-only value and prints a warning; in production it refuses to start.
 
-Archie (the quote-request assistant, `docs/rules-and-flows.md` rule 15) uses the Claude API. Its key, `ANTHROPIC_API_KEY`, is optional and goes only in `server/.env`. Never put it in client code, a `VITE_` variable, a commit or a chat. Without the key the app runs normally and Archie is switched off.
+Archie (the quote-request assistant, `docs/rules-and-flows.md` rule 15) uses the Claude API. Its key, `ANTHROPIC_API_KEY`, is optional and goes only in `server/.env`. Never put it in client code, a `VITE_` variable, a commit or a chat. Without the key the app runs normally and Archie is switched off. "Draft with AI" in the request form (rule 19) uses the same key; its model is `AI_DRAFT_MODEL`. Details: `docs/integrations.md`. Tests use a fake provider.
+
+Emails (one so far: the confirmation after accepting a quote) go through Resend and are off by default. In development use only `EMAIL_MODE=test`, which sends everything to `EMAIL_TEST_TO`. Settings and steps: `docs/integrations.md`. Tests use a fake sender.
 
 A schema change is a new file, `server/src/db/migrations/002_….sql`. Never edit `001`, then update `docs/data-model.md`, `docs/data-model.dbml` and `docs/data-model.png`.
 
