@@ -11,7 +11,7 @@ export default function Logo({ variant = 'auto', width = 180 }) {
   const size = { width, height: width / 5 };
 
   if (variant === 'dark') {
-    return <img src={logoDark} alt="ArchMakers" {...size} />;
+    return <img src={logoDark} alt="ArchMakers" {...size} loading="lazy" />; // only used in the footer
   }
 
   return (

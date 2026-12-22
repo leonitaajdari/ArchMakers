@@ -4,6 +4,8 @@ import { connectDatabase } from '../config/database.js';
 import passport, { findUserById } from '../services/auth/passport.js';
 import { hashPassword } from '../services/auth/password.js';
 import { requireAuth } from '../middleware/auth.js';
+import { getLatestClaim, registerMakerWithClaim } from '../services/makers/claimActions.js';
+import { fail, notFound } from '../utils/fail.js';
 import { validateLogin, validateRegister } from '../validators/account.js';
 
 const router = Router();
@@ -48,6 +50,31 @@ router.post('/register', async (req, res) => {
   const user = findUserById(id);
   await logIn(req, user); // signed in straight after sign-up
   res.status(201).json({ user: publicUser(user) });
+});
+
+// POST /api/auth/register-maker — anyone. Claims a listing and creates the maker
+// account in one step (docs/flow-2.md, step 2). The only way to get the role
+// 'maker'; a `role` in the body is ignored. Until the admin approves, the
+// account owns no listing and can't open any request.
+router.post('/register-maker', async (req, res) => {
+  const { value, fields } = validateRegister(req.body);
+  if (fields) return invalid(res, fields);
+
+  // Hash first: hashing is async, and a better-sqlite3 transaction must not wait.
+  const passwordHash = await hashPassword(value.password);
+  const slug = typeof req.body.slug === 'string' ? req.body.slug : '';
+  const { result, userId } = registerMakerWithClaim({ slug, email: value.email, name: value.name, passwordHash });
+  if (result === 'not_found') return notFound(res, 'Company not found.');
+  if (result === 'claimed') return fail(res, 409, 'already_claimed', 'This listing has already been claimed.');
+  if (result === 'email_taken') {
+    return fail(res, 409, 'email_taken', 'An account with this email already exists.', {
+      email: 'An account with this email already exists. Use another email, or sign in.',
+    });
+  }
+
+  const user = findUserById(userId);
+  await logIn(req, user);
+  res.status(201).json({ user: publicUser(user), claim: getLatestClaim(userId) });
 });
 
 // POST /api/auth/login — anyone.

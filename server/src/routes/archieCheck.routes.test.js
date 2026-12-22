@@ -60,3 +60,9 @@ test('bad bodies get 400 with a reason', async () => {
     assert.equal(result.body.error, 'invalid_request');
   }
 });
+
+test('chat with Archie off → 503 and the form still works', async () => {
+  const { status, body } = await architect.post('/api/archie', { messages: [{ role: 'user', content: 'White model, 1:500' }] });
+  assert.equal(status, 503);
+  assert.deepEqual(body, { error: 'archie_disabled', message: 'Archie is not available right now. Please fill in the form yourself.' });
+});

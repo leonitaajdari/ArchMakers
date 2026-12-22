@@ -6,12 +6,17 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
-export async function startTestServer() {
+// `env`: extra settings for one test file, e.g. a fake API key. Set after the real ones are removed.
+export async function startTestServer({ env = {} } = {}) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'archmakers-test-'));
   process.env.DATABASE_PATH = path.join(dir, 'test.db'); // must be set before app.js is loaded
   process.env.UPLOAD_DIR = path.join(dir, 'uploads'); // test uploads never land in server/uploads
   delete process.env.ANTHROPIC_API_KEY; // no real Claude calls in tests
+  delete process.env.AI_DRAFT_MODEL;
+  // No real emails in tests, even if the terminal has these variables set
+  for (const name of ['EMAIL_MODE', 'EMAIL_TEST_TO', 'EMAIL_FROM', 'RESEND_API_KEY', 'CLIENT_URL']) delete process.env[name];
 
+  Object.assign(process.env, env);
   const { connectDatabase, closeDatabase } = await import('../config/database.js');
   const { runMigrations } = await import('../db/migrate.js');
   const db = connectDatabase();
@@ -54,11 +59,13 @@ function createClient(baseUrl) {
     if (setCookie) cookie = setCookie.split(';')[0];
     const type = response.headers.get('content-type') ?? '';
     const data = type.includes('application/json') ? await response.json() : await response.text();
-    return { status: response.status, body: data };
+    return { status: response.status, headers: response.headers, body: data };
   }
   return {
     get: (url) => call('GET', url),
     post: (url, body) => call('POST', url, body),
+    put: (url, body) => call('PUT', url, body),
+    delete: (url) => call('DELETE', url),
     // Signs up a new architect and keeps the session
     signUp: (overrides = {}) =>
       call('POST', '/api/auth/register', {

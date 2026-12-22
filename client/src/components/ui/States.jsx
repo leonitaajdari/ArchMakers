@@ -1,13 +1,5 @@
-// The three states every screen needs besides "has data" (CLAUDE.md, design rules).
-
-export function LoadingState({ label = 'Loading…' }) {
-  return (
-    <div className="state" role="status" aria-live="polite">
-      <span className="state-spinner" aria-hidden="true" />
-      <p>{label}</p>
-    </div>
-  );
-}
+// The states every screen needs besides "has data" (CLAUDE.md, design rules).
+// Loading is in Skeleton.jsx.
 
 export function EmptyState({ title, children, action }) {
   return (

@@ -108,6 +108,7 @@ Every error has the same JSON shape: `{ "error": "code", "message": "…", "fiel
 | POST | `/api/archie`, `/api/archie/check` | architect | — | 200 (as before) | 400, 401, 403, 502, 503 |
 | GET | `/api/makers?category=&scale=` | architect | claimed listings only | 200 list | 400, 401, 403 |
 | POST | `/api/requests` (multipart) | architect | saved with `architect_id = me` | 201 `{ id }` | 400, 401, 403, 429 |
+| POST | `/api/requests/draft` | architect | — (unsaved form, nothing is saved) | 200 `{ draft }` | 400, 401, 403, 503 |
 | GET | `/api/requests` | architect | `architect_id = me` | 200 list | 401, 403 |
 | GET | `/api/requests/:id` | architect | `architect_id = me` | 200 request + all quotes | 401, 403, 404 |
 | POST | `/api/requests/:id/quotes/:makerId/accept` | architect | owner; quote on this request and replied; request open | 200 request | 401, 403, 404, 409 |
@@ -124,7 +125,7 @@ Every error has the same JSON shape: `{ "error": "code", "message": "…", "fiel
 |---|---|---|
 | `/sign-up`, `/sign-in` | signed out | field errors, wrong password, email taken, server unreachable |
 | `/requests` | architect | loading, empty ("No requests yet"), error, list (long names wrap) |
-| `/requests/new` | architect | loading makers, no matching makers, field errors, upload error, sending |
+| `/requests/new` | architect | loading makers, no matching makers, field errors, upload error, sending; AI draft: writing, review, form changed, unavailable |
 | `/requests/:id` | architect | loading, not found, no quotes yet, quotes, accept dialog, accepted, 409 conflict |
 | `/maker/requests` | maker | loading, empty inbox, error, list with outcome |
 | `/maker/requests/:id` | maker | loading, not found, quote form with field errors, quote sent, closed |
@@ -140,12 +141,17 @@ Run with `npm test` from the repository root.
 |---|---|
 | `server/src/routes/acceptQuote.test.js` | **The most important rule.** Two makers quote on one open request, then two accepts for different quotes are sent at the same moment (`Promise.all`), five times in a row. Every time: one 200, one 409 "You already accepted a quote from … for this request.", the request is `accepted`, and exactly one quote has `accepted_at` in the database. A second test writes a second `accepted_at` directly in SQL and checks that the database refuses it. |
 | `server/src/routes/auth.routes.test.js` | **Signed out is refused.** `GET /api/requests` without a session gives 401 "Please sign in to continue." and no data. The same for every other protected endpoint, including one that doesn't exist. `/health`, register and login stay open. |
+| `server/src/services/email/quoteAcceptedEmail.test.js` | **The confirmation email** ([`integrations.md`](integrations.md)), with a fake sender: sent once after a saved accept, never after a refused one, only to the test inbox in test mode, and a failed email changes nothing about the accepted quote. |
+| `server/src/routes/requestDraft.test.js`, `server/src/validators/requestDraft.test.js` | **"Draft with AI"** ([`integrations.md`](integrations.md)), with a fake provider: a draft saves nothing, refused requests never call the provider, a timeout or unusable answer gives the "unavailable" message, and measurements and units are kept. |
+| `server/src/routes/flow1.routes.test.js` | **Every Flow 1 endpoint**: what it returns and saves, wrong role, someone else's request, wrong fields, the daily limit, a second or late quote, and that a refused request changes nothing. |
+| `server/src/routes/account.routes.test.js` | **`/health` and accounts**: sign-up, sign-in, sign-out and "who am I", with their refusals, and 503 when the database is gone. |
+| `server/src/routes/archie.routes.test.js`, `server/src/routes/archieCheck.routes.test.js` | **Archie** with a fake Claude, and switched off: answers are checked again, and every kind of failure gives the documented fallback. |
 
 Every API test starts the real app on a free port with a new, temporary database and the dev seed, so it never touches `server/data/archmakers.db` or `server/uploads/`.
 
 ## 9. Out of scope
 
-Payment (rule 11), declining a request, messages between architect and maker, complaints, emails, the 48-hour response rate, the Free limit of 3 requests per month, the 60-day file deletion, claiming a listing, Archie in the form, rate limiting of sign-in attempts and email verification.
+Payment (rule 11), declining a request, messages between architect and maker, complaints, emails (except the accept confirmation, see [`integrations.md`](integrations.md)), the 48-hour response rate, the Free limit of 3 requests per month, the 60-day file deletion, claiming a listing, Archie's chat and check in the form (only "Draft with AI" for the notes, rule 19), rate limiting of sign-in attempts and email verification.
 
 ## 10. Try it
 

@@ -16,9 +16,10 @@ export class ApiError extends Error {
  * @param {string} [options.method]
  * @param {object} [options.json]  sent as JSON
  * @param {FormData} [options.form] sent as multipart (file uploads)
+ * @param {AbortSignal} [options.signal] stops waiting, e.g. AbortSignal.timeout(12000)
  */
-export async function api(path, { method = 'GET', json, form } = {}) {
-  const init = { method, credentials: 'same-origin', headers: {} };
+export async function api(path, { method = 'GET', json, form, signal } = {}) {
+  const init = { method, credentials: 'same-origin', headers: {}, signal };
   if (json !== undefined) {
     init.headers['Content-Type'] = 'application/json';
     init.body = JSON.stringify(json);
